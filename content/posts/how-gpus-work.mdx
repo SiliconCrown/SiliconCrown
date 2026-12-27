@@ -1,0 +1,106 @@
+import { Callout } from '@/components/Callout';
+
+A modern graphics processing unit contains tens of thousands of small arithmetic cores, moves data at several terabytes per second, and can perform over a thousand trillion operations per second in specialized formats. It was built to paint pixels, yet it now trains the largest AI models, simulates molecules, renders films, and accelerates databases. The GPU's secret is not raw speed in the traditional sense — a single GPU core is slower and simpler than a CPU core — but a radically different bet about where performance comes from: do the same simple operation to enormous amounts of data, all at once. This article explains how GPUs are organized, why that organization suits graphics and machine learning so well, where it falls down, and how to reason about GPU performance beyond marketing numbers.
+
+<Callout title="Key takeaways">
+
+  - CPUs optimize for latency — finishing one task quickly — while GPUs optimize for throughput, finishing millions of similar tasks per second.
+  - GPU cores execute in lockstep groups (warps of 32 threads on NVIDIA hardware), so divergent branching wastes lanes and hurts performance.
+  - Memory bandwidth, not arithmetic, is often the bottleneck: high-end GPUs pair huge core counts with HBM memory delivering 2–8 TB/s.
+  - Tensor cores accelerate matrix multiplication in low precision, which is why AI training throughput is quoted in hundreds of TFLOPS.
+  - GPUs excel when work is parallel, regular, and data-rich; small, serial, or branch-heavy problems still belong on the CPU.
+
+</Callout>
+
+## Background: From Pixels to Parallel Computers
+
+Graphics is an embarrassingly parallel problem. A 4K frame has 8.3 million pixels, and at 60 frames per second the machine must shade roughly 500 million pixels every second — each pixel's color computed by essentially the same program with different inputs. Early 3D accelerators in the 1990s hard-wired this pipeline. The turning point came in 2001 with programmable shaders, which let developers write small programs for vertices and pixels, and then in 2006–2007 when NVIDIA's CUDA and the unified shader architecture turned the GPU into a general-purpose parallel processor. Researchers quickly found that the same structure that shades pixels also multiplies matrices, and matrix multiplication is the beating heart of neural networks. The deep-learning boom after 2012 was, in hardware terms, a GPU story: AlexNet trained on two consumer gaming cards outperformed years of CPU-based approaches.
+
+A CPU, by contrast, spends its transistor budget on making a few instruction streams run as fast as possible: deep pipelines, branch predictors that guess which way code will go, out-of-order execution that reorders instructions to fill stalls, and large caches. A flagship desktop CPU might have 16 to 24 cores with boost clocks above 5 GHz. A flagship GPU might have over 16,000 shader cores clocked near 2.5 GHz. Neither is "better" — they are answers to different questions. The CPU asks how fast one thread can finish; the GPU asks how much total work can be completed per second when the work is uniform.
+
+## How It Works: Thousands of Small Cores in Lockstep
+
+### Streaming multiprocessors and warps
+
+A GPU is organized as an array of compute units — NVIDIA calls them streaming multiprocessors (SMs), AMD calls them compute units. A large datacenter GPU may contain well over a hundred SMs. Inside each SM sit dozens of simple floating-point and integer units, registers, a small fast shared memory (on the order of 164–228 KB per SM on recent NVIDIA parts), and warp schedulers. Threads are launched in blocks, and the hardware executes them in warps: groups of 32 threads that share one instruction stream. This model is called SIMT — single instruction, multiple threads. Every thread in a warp runs the same instruction at the same time, each on its own data.
+
+SIMT is efficient but unforgiving. If threads in a warp take different branches — half go left, half go right — the hardware serializes both paths, masking off inactive lanes, so you pay for both branches. Well-written GPU code keeps warps uniform: same operations, minimal divergence, predictable memory access. When a warp stalls waiting for memory, the SM instantly switches to another resident warp, which is the GPU's core trick: instead of big caches and prediction to avoid latency, it hides latency with sheer numbers of threads. A single SM may keep over a thousand threads resident, so there is almost always other work ready while some threads wait.
+
+### The memory hierarchy is the real machine
+
+Arithmetic is cheap; moving data is expensive, in both time and energy. GPUs therefore invest heavily in bandwidth. Consumer cards use GDDR6 or GDDR7 memory delivering roughly 0.5 to 1.8 TB/s. Datacenter parts stack HBM (high-bandwidth memory) directly beside the processor, reaching about 2 TB/s on an A100, 3.35 TB/s on an H100, and higher still on newer generations — roughly an order of magnitude beyond a CPU's memory system. On-chip, each SM has registers (the fastest storage, private to threads), shared memory that threads in a block can cooperate through, and L1/L2 caches measured in tens of megabytes. The programming art is keeping data close: tiling a matrix multiplication so blocks reuse values from shared memory instead of re-reading them from HBM can change performance by an order of magnitude with identical arithmetic.
+
+Memory access patterns matter as much as volume. When the 32 threads of a warp read consecutive addresses, the hardware coalesces them into a few wide transactions. When they read scattered addresses, each becomes its own transaction and effective bandwidth collapses. This is why data layout — structure-of-arrays versus array-of-structures — is a first-order performance decision on GPUs, and why libraries such as cuBLAS and cuDNN, hand-tuned for years, are so hard to beat with naive code.
+
+### Tensor cores and the precision ladder
+
+Modern GPUs include specialized matrix units — NVIDIA's Tensor Cores, AMD's Matrix Cores — that multiply small matrices in one operation. They operate most efficiently at reduced precision: FP16 and BF16 for training, FP8 on recent generations, and INT8 or lower for inference. The numbers are startling: an H100 delivers roughly 67 TFLOPS of FP64, about 989 TFLOPS of FP16/BF16 tensor throughput with sparsity, and close to 2,000 TFLOPS at FP8. That ladder explains AI practice: training uses mixed precision, keeping a master copy of weights in higher precision while doing the bulk of math in BF16 or FP8, because neural networks tolerate — and sometimes benefit from — a little numerical noise. Scientific simulation, which cannot tolerate it, pays for FP64 and gets a fraction of the headline throughput. Always ask which precision a TFLOPS figure refers to.
+
+## Step by Step: What Happens When You Launch a Kernel
+
+1. **The CPU prepares work.** Your program copies input data to GPU memory (or it already lives there), then launches a kernel — a function to run on the GPU — specifying a grid of thread blocks.
+2. **Blocks are distributed.** The GPU's scheduler assigns blocks to SMs as capacity allows, balancing load across the chip.
+3. **Warps execute in lockstep.** Each SM's schedulers issue instructions to warps; when a warp waits on memory, another warp runs, keeping the arithmetic units busy.
+4. **Threads cooperate locally.** Within a block, threads share data through shared memory and synchronize at barriers; across blocks, they generally do not communicate until the kernel ends.
+5. **Results return.** The kernel finishes, and the CPU reads results back — or, better, the next kernel consumes them in place, avoiding the relatively slow PCIe or NVLink trip.
+
+The launch overhead and transfer costs set a floor: a kernel that runs for five microseconds cannot afford a millisecond of data copying. This is why high-performance GPU applications keep data resident on the device and batch work into large kernels, and why frameworks fuse operations to avoid round trips to memory.
+
+## CPU vs GPU: A Comparison
+
+| Property | CPU | GPU |
+|---|---|---|
+| Cores | 8–128 complex cores | Thousands of simple lanes |
+| Clock speed | ~3–5.7 GHz | ~1.4–2.9 GHz |
+| Design goal | Low latency, single-thread speed | High throughput, massive parallelism |
+| Memory bandwidth | ~50–400 GB/s | ~0.5–8 TB/s |
+| Branch handling | Prediction, out-of-order execution | Divergence serializes warps |
+| Best at | Serial logic, operating systems, databases | Graphics, AI, simulation, signal processing |
+| Programming model | Threads, tasks | Kernels, grids of thread blocks |
+
+## Why AI Belongs on GPUs — and When It Does Not
+
+Training a neural network is dominated by dense matrix multiplications: batches of data times weight matrices, billions of multiply-adds, all independent. That is precisely the GPU's home turf, and tensor cores plus HBM bandwidth compound the advantage. Inference splits into two regimes: large-batch serving, which is compute-bound and GPU-friendly, and single-user generation, which for large language models is memory-bandwidth-bound — each token requires reading essentially all the model's weights, so a 70-billion-parameter model in FP16 must stream about 140 GB per token, and tokens per second are capped by bandwidth no matter how many cores you add. This is why quantization to 8-bit or 4-bit weights speeds up generation roughly proportionally: it is a memory problem disguised as a compute problem.
+
+The limits are equally clear. Small workloads underutilize the device. Irregular problems — graph traversal, tree search, parsing, most business logic — diverge and scatter memory accesses. Double-precision-heavy simulation gets a fraction of peak throughput. And the ecosystem matters: CUDA's mature libraries are a genuine competitive moat, while AMD's ROCm and open standards such as SYCL and Vulkan compute continue to close the gap. Power is the final constraint: datacenter GPUs draw 400 to 1,000 watts each, and the industry's direction — larger dies, chiplet designs, liquid cooling — is dictated by feeding and cooling these parallel engines.
+
+## Common Mistakes
+
+- **Judging by core count or TFLOPS alone.** Precision, bandwidth, and software maturity decide real performance.
+- **Copying data back and forth.** PCIe transfers can dwarf kernel time; keep data on the GPU between steps.
+- **Launching tiny kernels.** A few hundred threads leave most of the chip idle; batch work until the device is saturated.
+- **Ignoring memory coalescing.** Scattered accesses can waste 90 percent of available bandwidth.
+- **Branch-heavy code in inner loops.** Warp divergence silently multiplies execution cost.
+- **Assuming FP64 is free.** On many consumer GPUs, double precision runs at 1/32 or 1/64 of FP32 rate by design.
+
+## Frequently Asked Questions
+
+### Why is a GPU core slower than a CPU core?
+
+Because it is simpler by design. GPU lanes lack the branch predictors, out-of-order schedulers, and large caches that make CPU cores fast individually; that silicon budget goes to more lanes and wider memory instead. One GPU thread is slow, but tens of thousands run simultaneously.
+
+### Do I need a GPU for machine learning?
+
+For learning concepts and small models, a CPU or a cloud notebook is fine. For training anything substantial — image models, fine-tuning language models — a GPU cuts iteration time from hours to minutes. For running models locally, memory capacity and bandwidth matter most: the model must fit in VRAM.
+
+### What is VRAM and why does it matter?
+
+VRAM is the GPU's dedicated memory. It holds model weights, activations, and graphics assets. If a model does not fit, it either fails to load or spills to system RAM at a fraction of the speed. Capacity decides what you can run; bandwidth decides how fast it runs.
+
+### Integrated vs discrete GPU: what is the difference?
+
+An integrated GPU shares the CPU die and system memory, sipping power and suiting everyday graphics and light AI. A discrete GPU has its own chip and dedicated high-bandwidth memory, delivering far more throughput at far more power and cost. Modern integrated designs with unified memory blur the line for inference, but training still favors discrete and datacenter parts.
+
+## Conclusion
+
+The GPU won by refusing to be clever about individual instructions and instead being relentless about parallelism: thousands of simple lanes, lockstep execution, latency hidden by thread abundance, and memory systems built to feed the beast. That bet aligned perfectly with graphics, then with deep learning, and now shapes everything from film rendering to scientific discovery. Understanding the machine — warps, bandwidth, precision, and data locality — lets you predict where it will fly and where it will stall, which is the difference between using a GPU and merely owning one.
+
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Color Picker](https://meridianparagon.com/color-picker) — Pick exact colors and copy HEX, RGB, and HSL values instantly.
+- [Palette Generator](https://meridianparagon.com/palette-generator) — Create harmonious color palettes for your next design project.
+- [Gradient Maker](https://meridianparagon.com/gradient-maker) — Build smooth CSS gradients with live preview and copy-ready code.
+- [Contrast Checker](https://meridianparagon.com/contrast-checker) — Verify text and background contrast meets accessibility standards.
+- [Box Shadow Generator](https://meridianparagon.com/box-shadow-generator) — Design CSS box shadows visually and copy the generated code.

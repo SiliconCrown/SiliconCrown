@@ -1,3 +1,15 @@
+import HowVpnsWork from './posts/how-vpns-work.mdx';
+import TcpVsUdp from './posts/tcp-vs-udp.mdx';
+import HowSearchEnginesWork from './posts/how-search-engines-work.mdx';
+import PythonVsJavascript from './posts/python-vs-javascript.mdx';
+import HowBlockchainWorks from './posts/how-blockchain-works.mdx';
+import HowQrCodesWork from './posts/how-qr-codes-work.mdx';
+import CachingExplained from './posts/caching-explained.mdx';
+import HowOperatingSystemsWork from './posts/how-operating-systems-work.mdx';
+import EssentialDataStructures from './posts/essential-data-structures.mdx';
+import HowVideoCompressionWorks from './posts/how-video-compression-works.mdx';
+import TwoFactorAuthentication from './posts/two-factor-authentication-explained.mdx';
+import HowGpusWork from './posts/how-gpus-work.mdx';
 import HowLargeLanguageModelsWork from './posts/how-large-language-models-work.mdx';
 import PasskeysVsPasswords from './posts/passkeys-vs-passwords.mdx';
 import HowDnsWorks from './posts/how-dns-works.mdx';
@@ -41,6 +53,102 @@ const author = 'Editorial Team';
 const authorInitials = 'ET';
 
 export const posts: Post[] = [
+  {
+    slug: 'how-vpns-work',
+    tags: ['vpn','encryption','privacy','networking'],
+    title: 'How VPNs Work: Tunnels, Encryption, and What They Cannot Hide',
+    description: 'Inside the encrypted tunnel: protocols, handshakes, and honest limits of what a VPN protects and what it never can.',
+    category: 'Cybersecurity', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-vpns-work.jpg', popular: 99, Content: HowVpnsWork,
+  },
+  {
+    slug: 'tcp-vs-udp',
+    tags: ['tcp','udp','networking','protocols'],
+    title: 'TCP vs. UDP: Reliability, Speed, and Choosing the Right Protocol',
+    description: 'Handshakes, retransmission, and head-of-line blocking compared, with a practical framework for picking the right transport.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/tcp-vs-udp.jpg', popular: 97, Content: TcpVsUdp,
+  },
+  {
+    slug: 'how-search-engines-work',
+    tags: ['search engines','seo','indexing','ranking'],
+    title: 'How Search Engines Work: Crawling, Indexing, and Ranking Explained',
+    description: 'From crawler queues to inverted indexes and ranking signals: the machinery behind every search result page.',
+    category: 'Web Development', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-search-engines-work.jpg', popular: 98, Content: HowSearchEnginesWork,
+  },
+  {
+    slug: 'python-vs-javascript',
+    tags: ['python','javascript','programming languages','careers'],
+    title: 'Python vs. JavaScript: Choosing Your First (or Next) Programming Language',
+    description: 'Syntax, ecosystems, performance, and job markets compared honestly, so you pick the language that fits your goals.',
+    category: 'Programming', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/python-vs-javascript.jpg', popular: 96, Content: PythonVsJavascript,
+  },
+  {
+    slug: 'how-blockchain-works',
+    tags: ['blockchain','hashing','consensus','distributed systems'],
+    title: 'How Blockchain Works: Blocks, Hashes, and Distributed Consensus',
+    description: 'Hash-linked blocks, Merkle trees, and consensus algorithms explained as technology, without the hype.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-blockchain-works.jpg', popular: 90, Content: HowBlockchainWorks,
+  },
+  {
+    slug: 'how-qr-codes-work',
+    tags: ['qr codes','encoding','error correction','scanning'],
+    title: 'How QR Codes Work: Encoding Data in a Grid of Squares',
+    description: 'Finder patterns, Reed-Solomon error correction, and masking: how a printed square survives damage and still scans.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-qr-codes-work.jpg', popular: 92, Content: HowQrCodesWork,
+  },
+  {
+    slug: 'caching-explained',
+    tags: ['caching','cdn','web performance','http'],
+    title: 'Caching Explained: How Browsers, CDNs, and Servers Avoid Doing Work Twice',
+    description: 'Cache layers, freshness rules, and invalidation strategies that make the web feel instant.',
+    category: 'Web Development', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/caching-explained.jpg', popular: 95, Content: CachingExplained,
+  },
+  {
+    slug: 'how-operating-systems-work',
+    tags: ['operating systems','kernel','processes','memory'],
+    title: 'How Operating Systems Work: Processes, Memory, and the Kernel',
+    description: 'Scheduling, virtual memory, and system calls: what your OS does between your click and the result.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-operating-systems-work.jpg', popular: 94, Content: HowOperatingSystemsWork,
+  },
+  {
+    slug: 'essential-data-structures',
+    tags: ['data structures','hash tables','trees','graphs'],
+    title: 'Essential Data Structures: Arrays, Hash Tables, Trees, and Graphs',
+    description: 'The four structures behind almost every program, compared by operations, memory, and real-world trade-offs.',
+    category: 'Data & Algorithms', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/essential-data-structures.jpg', popular: 93, Content: EssentialDataStructures,
+  },
+  {
+    slug: 'how-video-compression-works',
+    tags: ['video','codecs','compression','streaming'],
+    title: 'How Video Compression Works: Codecs, Keyframes, and Bitrate',
+    description: 'Why raw video is enormous, how codecs predict frames, and what bitrate really buys you.',
+    category: 'Web Development', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-video-compression-works.jpg', popular: 91, Content: HowVideoCompressionWorks,
+  },
+  {
+    slug: 'two-factor-authentication-explained',
+    tags: ['two-factor authentication','totp','security keys','accounts'],
+    title: 'Two-Factor Authentication Explained: TOTP, SMS, and Security Keys',
+    description: 'How authenticator codes are generated, why SMS is the weakest factor, and when hardware keys win.',
+    category: 'Cybersecurity', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/two-factor-authentication-explained.jpg', popular: 97, Content: TwoFactorAuthentication,
+  },
+  {
+    slug: 'how-gpus-work',
+    tags: ['gpu','parallel computing','ai hardware','graphics'],
+    title: 'How GPUs Work: Thousands of Small Cores and the Parallel Revolution',
+    description: 'SIMT execution, memory bandwidth, and why graphics chips became the engine of modern AI.',
+    category: 'Artificial Intelligence', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-gpus-work.jpg', popular: 95, Content: HowGpusWork,
+  },
   {
     slug: 'how-large-language-models-work',
     tags: ['large language models', 'transformers', 'attention', 'tokens'],

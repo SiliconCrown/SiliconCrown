@@ -1,0 +1,110 @@
+import { Callout } from '@/components/Callout';
+
+A single second of uncompressed 4K video at 60 frames per second carries roughly 1.5 gigabytes of raw pixel data. At that rate, a two-hour film would need more than ten terabytes of storage, and streaming it would require a connection faster than most data-center links. Yet you watch 4K films over ordinary home broadband at 15 to 25 megabits per second — a reduction of roughly five hundred to one. That miracle is video compression, performed by codecs such as H.264, H.265, VP9, and AV1. This article explains how codecs achieve such extreme ratios without destroying the picture: how they exploit redundancy between frames, how keyframes anchor a stream, what bitrate really controls, and how to choose settings that keep quality high while files stay small.
+
+<Callout title="Key takeaways">
+
+  - Raw video is enormous — about 746 MB per second for 1080p60 in 8-bit RGB — so compression is not optional; it is what makes streaming possible at all.
+  - Codecs exploit three kinds of redundancy: spatial (within a frame), temporal (between frames), and perceptual (details your eyes barely notice).
+  - Keyframes (I-frames) store a complete picture; P-frames and B-frames store only changes, which is where most of the savings come from.
+  - Bitrate is a budget, not a quality guarantee: the same bitrate looks great for a talking head and terrible for confetti, water, or fast sports.
+  - Newer codecs such as AV1 deliver roughly 30 percent better compression than H.265, but cost far more encoding time and need hardware support to play smoothly.
+
+</Callout>
+
+## Background: Why Raw Video Is Impossible
+
+Start with the arithmetic. A 1920×1080 frame contains 2,073,600 pixels. At three bytes per pixel for red, green, and blue, one frame is about 6.2 MB. Sixty frames per second makes 373 MB per second, or about 22 GB per minute — before audio. A 3840×2160 (4K) frame has four times the pixels, so 4K60 raw RGB approaches 1.5 GB per second. Even professional cameras that record "raw" video use clever sensor formats to cut this down, and even then a cinema camera can fill a terabyte card in under an hour.
+
+The first breakthrough was realizing that video does not need full color resolution. Human vision is far more sensitive to brightness (luma) than to color (chroma), so nearly all consumer video converts RGB into YCbCr and subsamples the color channels. In the common 4:2:0 format, color is stored at quarter resolution, cutting data by half before any real compression begins, with almost no visible loss for natural scenes. The second breakthrough came from standards bodies: MPEG in the 1990s, then H.264/AVC in 2003, H.265/HEVC in 2013, and the royalty-free VP9 (2013) and AV1 (2018) from Google and the Alliance for Open Media. Each generation roughly halved the bitrate needed for the same quality compared with the one two steps before it.
+
+## How It Works: Removing Three Kinds of Redundancy
+
+### Spatial compression: within one frame
+
+A single frame is compressed much like a JPEG photo. The encoder divides the picture into blocks — 8×8 or 16×16 pixels in H.264, up to 64×64 coding tree units in H.265, and even larger superblocks in AV1. For each block it predicts pixel values from neighboring blocks (intra prediction: "this block probably continues the gradient from the left"), then transforms the leftover difference, called the residual, with a discrete cosine transform or similar. The transform concentrates energy into a few low-frequency coefficients. Quantization then rounds those coefficients aggressively, discarding fine detail. Quantization is the only truly lossy step in the pipeline, and its strength — controlled by a quantizer parameter, often called QP or CRF — is the main quality dial. Finally, entropy coding (CABAC in H.264/H.265, arithmetic coding in AV1) packs the remaining numbers into as few bits as possible, losslessly.
+
+### Temporal compression: between frames
+
+The biggest savings come from time. Consecutive frames are usually almost identical: a news anchor moves slightly, the background does not move at all. The encoder performs motion estimation, searching previous (and future) frames for blocks that match the current one, and records a motion vector — "copy the block from 12 pixels left and 3 up in the previous frame" — plus a small residual correcting the difference. A motion vector might cost a few bits where the raw block cost thousands. When a camera pans smoothly, nearly the whole frame is described by a handful of vectors. When the scene cuts to something entirely new, prediction fails and the encoder must spend bits freely, which is why hard cuts and flashing lights are expensive.
+
+### Perceptual compression: what you will not miss
+
+Encoders also model human vision. Fine detail in dark regions, subtle color variation, and high-frequency texture in busy areas can be quantized harder because viewers rarely notice. Modern encoders add psychovisual tuning, adaptive quantization that spends more bits on faces and flat gradients (where banding is obvious) and fewer on grass or gravel. Film grain is a famous casualty: grain is random, unpredictable noise, so encoders either waste enormous bitrate preserving it or smooth it away — which is why AV1 includes film-grain synthesis, storing grain parameters and regenerating the noise at playback instead of encoding every speck.
+
+## Keyframes, P-Frames, and B-Frames
+
+Frames in a compressed stream come in three main types, organized into groups of pictures (GOPs):
+
+1. **I-frames (keyframes)** are self-contained, compressed only spatially. They are the largest frames, often 5 to 20 times bigger than predicted frames, but decoding can start from them.
+2. **P-frames** predict from earlier frames using motion vectors. They are much smaller but depend on everything before them in the GOP.
+3. **B-frames** predict from both earlier and later frames, choosing the best match in either direction. They are typically the smallest and most efficient, at the cost of decoding delay, because the decoder must wait for the future reference frame.
+
+A typical streaming GOP might be 2 to 10 seconds long: one I-frame followed by dozens of P- and B-frames. This structure explains everyday behaviors. Scrubbing a video seeks to the nearest keyframe, then decodes forward — so long GOPs make seeking sluggish. A corrupted packet causes smearing artifacts that persist until the next keyframe resets the picture. And live streaming with low latency restricts B-frames and shortens GOPs, trading compression efficiency for speed. Adaptive streaming systems such as HLS and DASH align keyframes across quality renditions every few seconds so players can switch bitrates seamlessly at segment boundaries.
+
+## Bitrate: The Budget That Governs Everything
+
+Bitrate, measured in bits per second, is the size of the budget the encoder must live within. File size follows directly: size in bytes ≈ bitrate × duration ÷ 8. A 10-minute video at 8 Mbps is about 600 MB; at 2 Mbps, about 150 MB. But bitrate alone does not determine quality — content complexity does. A static screen recording can look perfect at 500 kbps, while a football match with grass texture, crowd detail, and fast pans may need 8 Mbps or more at the same resolution.
+
+Encoders manage the budget in several modes. Constant bitrate (CBR) holds the rate steady, which broadcasters like but wastes bits on easy scenes. Variable bitrate (VBR) lets easy scenes use less and hard scenes use more, within caps. Constant quality mode — CRF in the x264/x265 encoders — targets a perceptual quality level and lets bitrate float wherever it needs to go; CRF 18 is visually near-lossless for H.264, CRF 23 is the common default, and each step of about 6 roughly halves or doubles the bitrate. Two-pass encoding analyzes the whole video first, then distributes bits optimally, which matters when you must hit an exact file size. For streaming, capped VBR with a buffer model (VBV) prevents momentary spikes from overwhelming the network.
+
+Resolution, frame rate, and bitrate interact. Doubling frame rate from 30 to 60 fps does not double the needed bitrate, because frames are more similar to each other — typically it adds 30 to 50 percent. Upscaling a low-bitrate source adds pixels without adding information. And bits-per-pixel is a useful sanity metric: 1080p30 at 5 Mbps works out to about 0.08 bits per pixel, a reasonable H.264 target for general content.
+
+## Codec Comparison
+
+| Codec | Year | Typical saving vs H.264 | Licensing | Hardware decode |
+|---|---|---|---|---|
+| H.264 / AVC | 2003 | baseline | Patent pool | Nearly universal |
+| VP9 | 2013 | ~30–40% | Royalty-free | Common in TVs, browsers |
+| H.265 / HEVC | 2013 | ~40–50% | Multiple patent pools | Widespread, uneven in browsers |
+| AV1 | 2018 | ~50–60% | Royalty-free | Growing; newer phones, GPUs, TVs |
+| VVC / H.266 | 2020 | ~60–70% | Patent pool | Limited so far |
+
+The pattern is consistent: each generation buys efficiency with complexity. AV1 encoding can be ten times slower than H.264 at comparable settings, which is why large platforms encode once and serve billions of views, while a creator uploading a clip relies on the platform's server farm. Decoding cost matters too — software AV1 playback drains batteries, so hardware support in chips is what finally makes a codec universal.
+
+## Trade-Offs and Limitations
+
+Compression is always a negotiation. Higher compression means more encoding time, more decoding power, and more visible artifacts when the budget runs out: blocking in flat areas, ringing around edges, banding in gradients, and mosquito noise around text. Lossy compression is generational — re-encoding an already compressed video compounds the damage, because the encoder wastes bits faithfully preserving the previous encoder's artifacts. Screen content, animation with sharp edges, and text suffer more than natural camera footage, which is why specialized tools and settings exist for them. And no codec can recover detail that was never captured: compressing well starts with a clean, well-lit source.
+
+There are also practical constraints. Container formats (MP4, MKV, WebM) are not codecs — an MP4 can hold H.264, H.265, or AV1, and a player that "does not support MP4" usually means it lacks the codec inside. Patent licensing shapes adoption as much as engineering does. Finally, audio, subtitles, and metadata ride along in the same file, and a mislabeled or bloated audio track can quietly dominate a small video's size.
+
+## Common Mistakes
+
+- **Chasing a magic bitrate.** Copying "8 Mbps for 1080p" from a forum ignores content. Use constant-quality encoding for archives and test short samples for delivery targets.
+- **Re-compressing repeatedly.** Every lossy generation degrades quality. Keep a high-quality master and encode delivery versions from it, never from each other.
+- **Confusing container with codec.** Renaming a file or remuxing it into MP4 does not make it compatible; check the actual video stream.
+- **Upscaling to fake quality.** Encoding 720p content at 4K inflates file size and bitrate needs without adding detail.
+- **Ignoring keyframe interval for streaming.** Misaligned keyframes break adaptive bitrate switching and cause stalls or quality drops.
+- **Forgetting audio.** A 320 kbps audio track on a 700 kbps video is nearly a third of the file.
+
+## Frequently Asked Questions
+
+### What bitrate should I use for 1080p video?
+
+For H.264 delivery, 5 to 8 Mbps suits most 1080p30 content, 8 to 12 Mbps for fast motion or 60 fps. With H.265 or AV1 you can cut those figures by roughly a third to a half. If file size is flexible, constant-quality encoding (CRF around 20–23 for H.264) adapts automatically and usually beats a fixed bitrate.
+
+### Why does my video look blocky in dark scenes?
+
+Dark gradients expose banding and blocking because encoders historically under-allocate bits there, and quantization steps are coarse relative to subtle shadow detail. Raise the bitrate, lower the CRF, enable adaptive quantization or 10-bit encoding, and add slight dithering or grain if banding persists.
+
+### Is AV1 always better than H.264?
+
+For compression efficiency, yes — typically 30 percent or more saving over H.265 at the same quality. But encoding is far slower and older devices may lack hardware decoding, causing stutter and battery drain. For maximum compatibility, H.264 remains the safe default; for large-scale streaming, AV1 wins on bandwidth.
+
+### Does compressing a video reduce its resolution?
+
+Not necessarily. Compression reduces data; resolution is a separate setting. You can keep 4K resolution and compress harder, or lower resolution and compress gently. At very low bitrates, a lower resolution often looks better, because the encoder can afford enough bits per pixel to avoid artifacts.
+
+## Conclusion
+
+Video compression works because video is predictable: neighboring pixels resemble each other, consecutive frames are near-copies, and human eyes forgive a great deal. Codecs turn those facts into mathematics — prediction, transforms, quantization, and entropy coding — organized around keyframes and governed by a bitrate budget. Understanding that machinery turns mysterious quality problems into diagnosable ones: you can tell whether a file is starved of bits, hurt by re-encoding, or simply using the wrong codec for its audience. Whether you publish to the web, archive family footage, or build a streaming product, the same principles decide how small your files can be before anyone notices.
+
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Video Compressor](https://meridianparagon.com/video-compressor) — Shrink video files while keeping quality under your control.
+- [Video Converter](https://meridianparagon.com/video-converter) — Convert between MP4, WebM, MOV, and other formats in your browser.
+- [Video Info](https://meridianparagon.com/video-info) — Inspect resolution, codec, bitrate, and duration of any video file.
+- [Video Metadata](https://meridianparagon.com/video-metadata) — View and check the metadata embedded in your video files.
+- [GIF to MP4](https://meridianparagon.com/gif-to-mp4) — Turn bulky animated GIFs into compact, smooth MP4 videos.

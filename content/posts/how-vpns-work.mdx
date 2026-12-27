@@ -1,0 +1,109 @@
+import { Callout } from '@/components/Callout';
+
+A virtual private network, or VPN, is one of the most marketed pieces of software on the internet — and one of the most misunderstood. Advertisements promise anonymity, security, and freedom, sometimes in the same breath, as if a single toggle could deliver all three. The reality is more interesting and more limited. A VPN is, at its core, an encrypted tunnel between your device and a server somewhere else, and everything it can and cannot do follows from that simple architecture. It changes who can see your traffic and what address websites think you are connecting from; it does not make you invisible, it does not fix a compromised device, and it does not repeal the laws of physics that make distant servers slower. This article explains how the tunnel is built, how the major protocols differ, what the encryption actually protects, and where the protection ends — so you can judge for yourself when a VPN earns its place in your setup and when it is solving a problem you do not have.
+
+<Callout title="Key takeaways">
+
+  - A VPN wraps your traffic in an encrypted tunnel to a VPN server, which then forwards it to the internet; websites see the server's IP address, not yours.
+  - The tunnel protects data between you and the VPN server. Beyond that server, traffic is only as secure as the destination's own encryption, such as HTTPS.
+  - Modern protocols — WireGuard, OpenVPN, and IKEv2/IPsec — differ mainly in speed, auditability, and how gracefully they survive network changes.
+  - A VPN shifts trust rather than removing it: your internet provider sees less, but the VPN provider can see connection metadata instead.
+  - VPNs cannot hide you from accounts you log into, browser fingerprinting, or malware already on your device.
+
+</Callout>
+
+## Background: From Corporate Networks to Consumer Apps
+
+VPNs were not invented for consumers. In the 1990s, companies needed employees at home or on the road to reach internal servers — file shares, databases, intranet pages — as if plugged into the office network. The answer was a virtual network over the public internet: authenticate the user, encrypt the traffic, and assign the remote machine an address inside the company network. PPTP (1999), L2TP/IPsec, and OpenVPN (2001) were built for exactly this remote-access job.
+
+The consumer VPN market repurposed the same tunneling technology for different concerns: public Wi-Fi snooping, provider logging or throttling, region-locked streaming catalogs, and censorship. The mechanism is identical to the corporate case; what changed is who operates the far end of the tunnel. A corporate VPN connects you *into* a private network you trust, while a consumer VPN connects you *out* through a stranger's server — and the trust calculation is reversed.
+
+## How a VPN Tunnel Works, Step by Step
+
+Imagine you are at a café and you open a banking site. Without a VPN, your laptop sends packets through the café router, your provider's network, and across the internet to the bank, and every hop can see at least the destination address. With a VPN, the journey has an extra, encrypted leg:
+
+1. **Handshake and authentication.** Your VPN client contacts the VPN server and proves your identity — usually with a key pair, a certificate, or account credentials. Simultaneously, the two sides negotiate fresh session keys using a key-exchange algorithm, so the encryption keys for this session are never sent over the wire and differ every time you connect.
+2. **A virtual network interface.** Your operating system creates a virtual adapter, often shown as a `tun` device. The routing table is rewritten so that, instead of going straight to the café router, most or all traffic is directed into this virtual interface. This is the "full tunnel" mode; "split tunneling" sends only chosen apps or destinations through the VPN.
+3. **Encapsulation.** Each original packet — say, a request to the bank — is encrypted and then wrapped inside a brand-new packet addressed to the VPN server. An observer on the café network sees only encrypted blobs flowing between you and one server address. This wrapping is called encapsulation, and it is why the connection is described as a tunnel: the inner packet's destination is hidden inside the outer one.
+4. **Exit at the server.** The VPN server decrypts the outer packet, reads the inner one, and forwards it to the bank using its own IP address, translating replies back through the tunnel to you. To the bank, the visitor appears to be the VPN server's address — perhaps in another city or country.
+5. **Return path.** Replies from the bank arrive at the VPN server, get encrypted into the tunnel, and are delivered to your laptop, which unwraps them as if they had come directly.
+
+Two numbers illustrate the cost of this detour. First, encapsulation adds overhead: depending on the protocol, each packet grows by roughly 60–100 bytes, which is why VPN clients often reduce the effective MTU (maximum packet size) from the usual 1,500 bytes to around 1,400 to avoid fragmentation. Second, distance adds latency. Light in fiber travels at roughly 200,000 km per second, so a server 5,000 km away adds at least 50 milliseconds of round-trip time before any processing — noticeable in games and calls, irrelevant for reading articles. Choosing a nearby server is the single easiest way to keep a VPN fast.
+
+## The Protocols: WireGuard, OpenVPN, and IKEv2
+
+The tunnel concept is protocol-agnostic, but implementations differ sharply.
+
+**WireGuard**, released in 2019 and merged into the Linux kernel in 2020, is the modern minimalist. Its codebase is around 4,000 lines, versus roughly 100,000 for OpenVPN, making it far easier to audit. It uses a fixed set of modern primitives (ChaCha20 encryption, Curve25519 key exchange) instead of negotiating many options, eliminating downgrade attacks. It connects in well under a second and typically delivers the highest throughput, often within 5–10% of an unencrypted connection.
+
+**OpenVPN** is the veteran: open source, extensively audited, and able to run over UDP for speed or TCP port 443 to blend in with HTTPS on restrictive networks. Its flexibility is also its weakness — more options mean more chances to misconfigure — and its user-space design commonly costs 15–30% of throughput on fast links.
+
+**IKEv2/IPsec** is built into many operating systems and re-establishes the tunnel quickly when you switch from Wi-Fi to cellular (a feature called MOBIKE), making it a solid choice on phones. Older protocols such as PPTP are broken — its encryption has been crackable for over a decade — and no reputable provider offers it today.
+
+## What a VPN Actually Hides — and From Whom
+
+Precision matters here, because "privacy" is not one thing. A VPN changes the view of three different observers:
+
+- **Your local network and internet provider** see an encrypted stream to a single server. They can tell you are using a VPN and how much data you move, but not which sites you visit or what you send — assuming your DNS queries also go through the tunnel, which any competent client ensures. A DNS leak, where lookups bypass the tunnel, quietly gives the game away, which is why leak testing exists.
+- **Websites and services** see the VPN server's IP address and its approximate location instead of yours. That defeats IP-based geolocation and simple tracking by address, but the moment you log into an account, the site knows exactly who you are regardless of the tunnel. Cookies and browser fingerprinting — the combination of your screen size, fonts, GPU, and dozens of other signals — also survive a VPN untouched.
+- **The VPN provider itself** sits where your provider used to: it can see your real IP address, when you connect, and the destinations you contact (though not the content of HTTPS sessions). This is the central trade. You are not becoming unobservable; you are choosing *who* observes. That is why "no-logs" policies, independent audits, RAM-only server fleets that wipe on reboot, and the provider's legal jurisdiction are the real product being sold — the encryption is the easy part.
+
+<Callout title="A VPN is not an anonymity tool">
+If your goal is genuine anonymity — unlinkability between you and your activity — a VPN alone is the wrong instrument. Anonymity systems such as Tor route traffic through multiple independently operated relays precisely so that no single party sees both who you are and where you are going. A VPN concentrates that knowledge in one company. For most everyday purposes that trade is reasonable; for high-risk situations it is not.
+</Callout>
+
+## VPN Approaches Compared
+
+| Approach | What it protects | Who you must trust | Typical speed impact | Best suited for |
+| --- | --- | --- | --- | --- |
+| No VPN, HTTPS everywhere | Content of web sessions | Your ISP sees destinations | None | Everyday browsing on trusted networks |
+| Consumer VPN (WireGuard) | Traffic from local network and ISP; hides IP from sites | The VPN provider | ~5–10% throughput, added latency by distance | Public Wi-Fi, ISP distrust, location shifting |
+| Corporate VPN | Access to internal systems, encrypted in transit | Your employer | Varies; often split-tunneled | Remote work into a private network |
+| Self-hosted VPN (e.g., on a VPS) | Traffic from local network and ISP | Yourself and the hosting company | Depends on server location | Technically confident users who want control |
+| Tor | Identity unlinkability via multi-hop relays | No single party, by design | Large; often 5–20× slower | Anonymity-critical use |
+
+## Pros and Cons
+
+The genuine benefits are concrete. On untrusted Wi-Fi, a VPN closes the window for local snooping and rogue access points, even for traffic that is not already HTTPS. It prevents an internet provider from building a destination-level profile of your browsing or throttling services it can no longer identify, and it lets you appear in another region, which travelers use to reach home services.
+
+The costs are equally concrete: added latency, some lost throughput, websites that block known VPN address ranges, and total dependence on the provider's trustworthiness. A VPN can also create false confidence, encouraging risks the tunnel never protected against in the first place.
+
+## Common Mistakes
+
+The most common mistake is treating a VPN as an invisibility cloak — logging into personal accounts and assuming the tunnel erases identity. It does not. A second is ignoring DNS and IPv6 leaks, where lookups bypass the tunnel and reveal your activity despite the encryption. A third is choosing on price alone: free VPNs must monetize somehow, and several have been caught selling user data. A fourth is leaving the kill switch off, so a dropped tunnel silently exposes your real address mid-session. Finally, many people pick a faraway server and blame the VPN for slowness that simple geography explains.
+
+## Limitations Worth Knowing
+
+A VPN does not encrypt traffic beyond its server: if a site uses plain HTTP, the leg from the VPN server to that site is exposed. It does not protect against malware, phishing, or a compromised password — most account takeovers happen through the front door, not packet sniffing. It does not hide traffic timing and volume, which sophisticated observers can correlate, and in some jurisdictions VPN use itself is restricted or providers must retain logs. A VPN is one layer alongside strong unique passwords, multi-factor authentication, updated software, and HTTPS — not a substitute for them.
+
+## Frequently Asked Questions
+
+### Does a VPN make me anonymous online?
+
+No. It hides your IP address from websites and your destinations from your local network and provider, but the VPN company can link your account and real address to your activity, and websites can identify you through logins, cookies, and fingerprinting. It improves privacy against specific observers; it does not provide anonymity.
+
+### Will a VPN slow down my connection?
+
+Usually a little. With WireGuard to a nearby server, expect roughly 5–10% throughput loss and a few extra milliseconds of latency. Distant servers cost more — a transoceanic hop can add 80–150 ms — and congested servers at peak hours are the usual cause of dramatic slowdowns.
+
+### Is a free VPN safe to use?
+
+Be skeptical. Running servers in dozens of countries costs real money, so free services typically monetize through advertising, data collection, or upselling — and some have been documented selling browsing data. If you cannot see how a provider makes money, you are likely the product.
+
+### Do I still need a VPN if websites use HTTPS?
+
+HTTPS already encrypts content between you and each site, so on a trusted home network a VPN adds mainly metadata privacy from your provider and IP masking from sites. On untrusted Wi-Fi, or where you distrust the local network or provider, the VPN still earns its keep by hiding destinations as well as content.
+
+## Conclusion
+
+Strip away the marketing and a VPN is straightforward, valuable engineering: an encrypted tunnel that relocates your apparent point of presence and shields traffic from the networks nearest you. With a reputable provider, a modern protocol like WireGuard, a nearby server, and leak protection enabled, it solves real problems on hostile Wi-Fi and against provider-level observation. Used as a talisman, it disappoints, because no tunnel hides a logged-in identity or a fingerprinting browser. The right question is never "do I need a VPN?" but "which observer am I denying, and who am I trusting instead?" The tools below let you inspect the networking details discussed here, from open ports to the autonomous system behind an address.
+
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Ping & Port Checker](https://meridianparagon.com/ping-port-checker) — Test whether a host is reachable and which of its ports are open.
+- [Subnet Calculator](https://meridianparagon.com/subnet-calculator) — Work out network ranges, broadcast addresses, and host counts instantly.
+- [CIDR Calculator](https://meridianparagon.com/cidr-calculator) — Convert CIDR notation into address ranges and subnet masks.
+- [ASN Lookup](https://meridianparagon.com/asn-lookup) — Find which autonomous system and organization owns an IP address.
+- [Website Status Checker](https://meridianparagon.com/website-status-checker) — Check whether a site is up for everyone or just down for you.
