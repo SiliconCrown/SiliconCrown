@@ -1,0 +1,18 @@
+# SiliconCrown
+
+> In-depth, research-style guides to computer science and technology: artificial intelligence, programming, web development, cybersecurity, data, algorithms, and the systems behind modern software.
+
+## Stories
+
+- [How Large Language Models Work: Tokens, Attention, and the Math of Prediction](https://SiliconCrown.github.io/SiliconCrown/posts/how-large-language-models-work/): Inside the transformer: how text becomes tokens, how attention mixes meaning, and why predicting the next token produces such capable systems.
+- [Passkeys vs. Passwords: How Phishing-Resistant Login Actually Works](https://SiliconCrown.github.io/SiliconCrown/posts/passkeys-vs-passwords/): Public-key cryptography replaces shared secrets: how passkeys work, where they beat passwords, and where they still fall short.
+- [How DNS Works: The Internet's Phone Book, Step by Step](https://SiliconCrown.github.io/SiliconCrown/posts/how-dns-works/): From browser cache to root servers: the full journey of a DNS lookup, record types explained, and how to debug resolution problems.
+- [Big O Notation Explained: How to Measure Whether Code Will Scale](https://SiliconCrown.github.io/SiliconCrown/posts/big-o-notation-explained/): Time and space complexity from first principles, with worked examples, growth-rate comparisons, and the mistakes that hide slow code.
+- [How HTTPS Encryption Works: TLS Handshakes, Certificates, and Trust](https://SiliconCrown.github.io/SiliconCrown/posts/how-https-encryption-works/): What really happens in the TLS handshake, how certificates create trust, and why HTTPS protects far more than passwords.
+- [SQL vs. NoSQL: Choosing a Database That Fits Your Data](https://SiliconCrown.github.io/SiliconCrown/posts/sql-vs-nosql-databases/): Relational, document, key-value, and graph stores compared: consistency models, scaling patterns, and a decision framework that holds up.
+- [JPEG vs. PNG vs. WebP vs. AVIF: The Complete Guide to Image Formats](https://SiliconCrown.github.io/SiliconCrown/posts/image-formats-webp-avif-jpeg-png/): Compression science, quality trade-offs, and browser support compared with real numbers, so you can pick the right format every time.
+- [How to Compress a PDF Without Losing Quality](https://SiliconCrown.github.io/SiliconCrown/posts/how-to-compress-pdf-without-losing-quality/): What actually makes PDFs large, how downsampling and recompression work, and a step-by-step method that keeps text crisp.
+- [Git Branching Strategies Compared: Trunk-Based, GitFlow, and GitHub Flow](https://SiliconCrown.github.io/SiliconCrown/posts/git-branching-strategies/): Three branching models dissected: release cadence, team size, and merge pain compared, with a framework for choosing your own.
+- [How a CPU Executes Instructions: Fetch, Decode, Execute, and the Pipeline](https://SiliconCrown.github.io/SiliconCrown/posts/how-cpus-execute-instructions/): From clock cycles to superscalar pipelines and branch prediction: what your processor actually does billions of times per second.
+- [REST API Design Best Practices: Resources, Status Codes, and Versioning](https://SiliconCrown.github.io/SiliconCrown/posts/rest-api-design-best-practices/): Resource modeling, status codes, pagination, errors, and versioning: a complete, opinionated guide to APIs developers enjoy using.
+- [Machine Learning vs. Deep Learning: What Actually Differs](https://SiliconCrown.github.io/SiliconCrown/posts/machine-learning-vs-deep-learning/): Features, data hunger, compute, and interpretability compared honestly, so you know which approach a problem really needs.
