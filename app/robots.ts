@@ -4,5 +4,12 @@ import { absoluteUrl } from '@/content/site';
 export const dynamic = 'force-static';
 
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: '*', allow: '/' }, sitemap: absoluteUrl('/sitemap.xml') };
+  return {
+    rules: [
+      { userAgent: '*', allow: '/' },
+      { userAgent: ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'CCBot'], allow: '/' },
+    ],
+    sitemap: absoluteUrl('/sitemap.xml'),
+    host: absoluteUrl('/'),
+  };
 }

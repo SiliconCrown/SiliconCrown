@@ -15,8 +15,8 @@ export const metadata = pageMetadata({ title: SITE_TITLE, description: SITE_DESC
 export default function HomePage() {
   return <main id="home">
     <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Organization', '@id': absoluteUrl('/#organization'), name: SITE_NAME, url: absoluteUrl('/') },
-      { '@type': 'WebSite', '@id': absoluteUrl('/#website'), name: SITE_NAME, url: absoluteUrl('/'), description: SITE_DESCRIPTION, publisher: { '@id': absoluteUrl('/#organization') } },
+      { '@type': 'Organization', '@id': absoluteUrl('/#organization'), name: SITE_NAME, url: absoluteUrl('/'), logo: { '@type': 'ImageObject', url: absoluteUrl('/icons/icon-512.png'), width: 512, height: 512 }, sameAs: ['https://meridianparagon.com'] },
+      { '@type': 'WebSite', '@id': absoluteUrl('/#website'), name: SITE_NAME, url: absoluteUrl('/'), description: SITE_DESCRIPTION, inLanguage: 'en', publisher: { '@id': absoluteUrl('/#organization') } },
     ] }}/>
     <section className="wrap hero"><div><div className="eyebrow">Independent ideas journal · Est. 2024</div><h1>Ideas for a<br/>world in <em>motion.</em></h1><p className="hero-copy">Thoughtful perspectives on technology, creativity, business and the little things shaping what comes next. Curiosity lives here.</p><div className="hero-meta"><div className="avatar-stack"><span className="avatar">AL</span><span className="avatar">JM</span><span className="avatar">SK</span></div><small><strong>Made for the curious.</strong><br/>New perspectives, every week.</small></div></div>
       <div className="hero-visual"><img src={photo(featured.image)} width={1200} height={860} fetchPriority="high" alt={featured.title}/><span className="hero-stamp">The Sunday Edit · No. 018</span><div className="hero-caption"><span>Editor&apos;s letter · {featured.readTime} min read</span><h3>{featured.title}</h3><Link href={`/posts/${featured.slug}/`}>Read the feature ↗</Link></div><div className="floating-note"><strong>04.28</strong>Issue / 2026</div></div>

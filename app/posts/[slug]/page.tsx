@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { posts, getPost, getRelatedPosts } from '@/content/posts';
@@ -10,6 +12,25 @@ import { absoluteUrl, imageUrl, photo, SITE_NAME } from '@/content/site';
 import { breadcrumbs, pageMetadata } from '@/content/seo';
 import { authorPath, topicPath } from '@/content/taxonomy';
 
+
+// Extract FAQ Q&A from the post MDX for FAQPage structured data.
+function faqSchema(slug: string) {
+  try {
+    const raw = readFileSync(join(process.cwd(), 'content/posts', `${slug}.mdx`), 'utf8');
+    const section = raw.split(/^## (?:FAQ|Frequently Asked Questions)\s*$/m)[1];
+    if (!section) return null;
+    const body = section.split(/^## /m)[0];
+    const pairs = [...body.matchAll(/^### (.+)\n+([\s\S]*?)(?=^### |\s*$)/gm)]
+      .map((m) => ({ q: m[1].trim(), a: m[2].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*_`#>]/g, '').replace(/\s+/g, ' ').trim() }))
+      .filter((p) => p.q && p.a.length > 20);
+    if (!pairs.length) return null;
+    return { '@type': 'FAQPage', mainEntity: pairs.map((p) => ({ '@type': 'Question', name: p.q, acceptedAnswer: { '@type': 'Answer', text: p.a } })) };
+  } catch { return null; }
+}
+function wordCount(slug: string) {
+  try { return readFileSync(join(process.cwd(), 'content/posts', `${slug}.mdx`), 'utf8').split(/\s+/).length; } catch { return undefined; }
+}
+
 export const dynamicParams = false;
 export function generateStaticParams() {
   return posts.map((post) => ({ slug: post.slug }));
@@ -18,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = getPost(slug);
   if (!post) return {};
-  const meta = pageMetadata({ title: post.title, description: post.description, path: `/posts/${post.slug}/`, image: imageUrl(post.image), type: 'article', absoluteTitle: post.title.length > 50 });
+  const meta = pageMetadata({ title: post.title, description: post.description, path: `/posts/${post.slug}/`, image: imageUrl(post.image), imageWidth: 1600, imageHeight: 900, type: 'article', absoluteTitle: post.title.length > 50 });
   return {
     ...meta,
     keywords: post.tags,
@@ -35,7 +56,8 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const related = getRelatedPosts(post);
   const url = absoluteUrl(`/posts/${post.slug}/`);
   const schema = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'BlogPosting', headline: post.title, description: post.description, image: [imageUrl(post.image)], datePublished: post.date, dateModified: post.updated ?? post.date, author: { '@type': 'Person', name: post.author, url: absoluteUrl(authorPath(post.author)) }, publisher: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/'), logo: { '@type': 'ImageObject', url: absoluteUrl('/icons/icon-512.png') } }, mainEntityOfPage: url, url, articleSection: post.category, keywords: post.tags.join(', '), timeRequired: `PT${post.readTime}M`, inLanguage: 'en' },
+    { '@type': 'BlogPosting', headline: post.title, description: post.description, image: [imageUrl(post.image)], datePublished: post.date, dateModified: post.updated ?? post.date, author: { '@type': 'Person', name: post.author, url: absoluteUrl(authorPath(post.author)) }, publisher: { '@type': 'Organization', name: SITE_NAME, url: absoluteUrl('/'), logo: { '@type': 'ImageObject', url: absoluteUrl('/icons/icon-512.png') } }, mainEntityOfPage: url, url, articleSection: post.category, keywords: post.tags.join(', '), timeRequired: `PT${post.readTime}M`, inLanguage: 'en', wordCount: wordCount(post.slug), isPartOf: { '@type': 'Blog', name: SITE_NAME, url: absoluteUrl('/') }, about: post.tags.map((t) => ({ '@type': 'Thing', name: t })) },
+    ...(faqSchema(post.slug) ? [faqSchema(post.slug)] : []),
     breadcrumbs([['Home', '/'], [post.category, topicPath(post.category)], [post.title, `/posts/${post.slug}/`]]),
   ] };
   return <main className="article-page"><JsonLd data={schema}/><ReadingProgress/><div className="wrap article-wrap">
