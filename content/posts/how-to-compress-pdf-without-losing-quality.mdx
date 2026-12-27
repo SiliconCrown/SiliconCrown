@@ -1,15 +1,14 @@
 import { Callout } from '@/components/Callout';
-import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
 
 Everyone meets the same wall eventually: a PDF that must be emailed, uploaded to a portal, or attached to a form — and a size limit that says no. The good news is that most PDFs are far larger than they need to be. They carry camera-resolution scans, uncompressed images, embedded fonts, and editing history that nobody reading the document will ever see. Compressing a PDF well means removing that invisible weight while keeping the visible document — text, layout, and images — looking exactly as it should. This guide explains what is actually inside a PDF, which compression techniques preserve quality and which destroy it, and a step-by-step workflow you can apply to any document.
 
-<KeyTakeaways>
+<Callout title="Key takeaways">
 - Most PDF bloat comes from images stored at far higher resolution than the page needs; downsampling those is the single biggest, safest win.
 - "Without losing quality" really means "without visible loss": text and vector graphics can stay mathematically perfect while photos are recompressed sensibly.
 - Match compression to purpose — a document read on screen needs about 150 DPI images; print needs 300 DPI; archival copies should stay untouched.
 - Never compress by printing to PDF or screenshotting pages; that destroys selectable text and usually makes files worse, not better.
 - Always keep the original. Compression is a one-way door for image data.
-</KeyTakeaways>
+</Callout>
 
 ## Why PDFs Get So Large
 
@@ -108,4 +107,12 @@ Treat any upload as handing the document to a third party. For confidential mate
 
 Compressing a PDF without losing quality is mostly a matter of understanding where the weight is. Text and vectors compress for free; images carry the bulk and surrender it gracefully when downsampled to the resolution your audience actually needs. Work on a copy, choose settings that match the destination, inspect the result, and you will routinely turn un-emailable monsters into tidy attachments that look exactly as they should.
 
-<ToolBox tools={[{ name: 'Compress PDF', href: 'https://meridianparagon.com/compress-pdf', benefit: 'Shrink large PDFs to fit email and upload limits.' }, { name: 'Merge PDF', href: 'https://meridianparagon.com/merge-pdf', benefit: 'Combine several PDFs into one tidy document.' }, { name: 'Split PDF', href: 'https://meridianparagon.com/split-pdf', benefit: 'Extract just the pages you need to send.' }, { name: 'PDF to Image', href: 'https://meridianparagon.com/pdf-to-image', benefit: 'Turn PDF pages into images for slides and sharing.' }, { name: 'OCR PDF', href: 'https://meridianparagon.com/ocr-pdf', benefit: 'Make scanned PDFs searchable and copyable.' }]} />
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Compress PDF](https://meridianparagon.com/compress-pdf) — Shrink large PDFs to fit email and upload limits.
+- [Merge PDF](https://meridianparagon.com/merge-pdf) — Combine several PDFs into one tidy document.
+- [Split PDF](https://meridianparagon.com/split-pdf) — Extract just the pages you need to send.
+- [PDF to Image](https://meridianparagon.com/pdf-to-image) — Turn PDF pages into images for slides and sharing.
+- [OCR PDF](https://meridianparagon.com/ocr-pdf) — Make scanned PDFs searchable and copyable.

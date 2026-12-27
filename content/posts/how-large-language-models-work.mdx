@@ -1,9 +1,16 @@
 import { Callout } from '@/components/Callout';
-import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
 
 Every time a chatbot finishes your sentence, drafts an email, or explains a bug in your code, it is doing something deceptively simple at its core: predicting what piece of text should come next. A large language model, or LLM, is a neural network trained on enormous amounts of text to estimate the probability of the next token given everything that came before it. That single, narrow objective — repeated billions of times during training and then applied one token at a time during use — turns out to produce systems that can summarize, translate, reason step by step, and write working software. This article opens the black box. We will follow text as it is chopped into tokens, converted into numbers, passed through layers of attention that let words look at one another, and finally turned back into a probability distribution over possible next tokens. Along the way we will look at the actual mathematics, with concrete numbers, and at what the model can and cannot do.
 
-<KeyTakeaways items={['An LLM predicts the next token, not the next word — tokens are sub-word chunks produced by a tokenizer such as byte-pair encoding.', 'Attention lets every token weigh how relevant every earlier token is, using query, key, and value vectors learned during training.', 'Training adjusts billions of parameters so the model assigns high probability to the text humans actually wrote; inference then samples from those probabilities one token at a time.', 'Scale matters: more parameters, more data, and more compute predictably improve performance, which is why modern models are trained on trillions of tokens.', 'Because the objective is plausible continuation rather than truth, LLMs can hallucinate — fluent text is not the same as verified fact.']} />
+<Callout title="Key takeaways">
+
+  - An LLM predicts the next token, not the next word — tokens are sub-word chunks produced by a tokenizer such as byte-pair encoding.
+  - Attention lets every token weigh how relevant every earlier token is, using query, key, and value vectors learned during training.
+  - Training adjusts billions of parameters so the model assigns high probability to the text humans actually wrote; inference then samples from those probabilities one token at a time.
+  - Scale matters: more parameters, more data, and more compute predictably improve performance, which is why modern models are trained on trillions of tokens.
+  - Because the objective is plausible continuation rather than truth, LLMs can hallucinate — fluent text is not the same as verified fact.
+
+</Callout>
 
 ## Background: From Counting Words to Neural Networks
 
@@ -112,4 +119,12 @@ Frontier models are now trained on data measured in the tens of trillions of tok
 
 Strip away the mystique and a large language model is three ideas stacked together: tokenization turns text into numbers, attention lets those numbers exchange information in context, and training tunes billions of parameters so the next-token probabilities match the patterns of human writing. Everything else — the chat interface, the helpful tone, the step-by-step reasoning — is built on that foundation. Knowing the mechanism makes you a better user: you will write clearer prompts, verify claims that matter, respect token budgets, and recognize fluent nonsense when you see it. The model predicts; you decide what to trust. Try the free tools below while you experiment.
 
-<ToolBox tools={[{ name: 'Text Summarizer', href: 'https://meridianparagon.com/text-summarizer', benefit: 'Condense long articles and documents into clear, readable summaries in seconds.' }, { name: 'Paraphrasing Tool', href: 'https://meridianparagon.com/paraphrasing-tool', benefit: 'Reword sentences and paragraphs while keeping the original meaning intact.' }, { name: 'Grammar Checker', href: 'https://meridianparagon.com/grammar-checker', benefit: 'Catch grammar, spelling, and punctuation errors before you publish.' }, { name: 'Word Counter', href: 'https://meridianparagon.com/word-counter', benefit: 'Count words, characters, and sentences instantly as you write.' }, { name: 'Reading Time Calculator', href: 'https://meridianparagon.com/reading-time-calculator', benefit: 'Estimate how long your text takes to read at an average pace.' }]} />
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Text Summarizer](https://meridianparagon.com/text-summarizer) — Condense long articles and documents into clear, readable summaries in seconds.
+- [Paraphrasing Tool](https://meridianparagon.com/paraphrasing-tool) — Reword sentences and paragraphs while keeping the original meaning intact.
+- [Grammar Checker](https://meridianparagon.com/grammar-checker) — Catch grammar, spelling, and punctuation errors before you publish.
+- [Word Counter](https://meridianparagon.com/word-counter) — Count words, characters, and sentences instantly as you write.
+- [Reading Time Calculator](https://meridianparagon.com/reading-time-calculator) — Estimate how long your text takes to read at an average pace.

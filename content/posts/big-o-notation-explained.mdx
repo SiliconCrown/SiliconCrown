@@ -1,11 +1,10 @@
 import { Callout } from '@/components/Callout';
-import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
 
 Every program that works on a small test file eventually meets a bigger one. A script that sorts a hundred rows in a blink can take minutes on a million rows — or, worse, appear to hang forever. The difference is rarely the computer. It is the shape of the algorithm: how its running time and memory use grow as the input grows. Big O notation is the language computer scientists use to describe that growth precisely, without depending on any particular machine, programming language, or stopwatch.
 
 This article explains what Big O actually measures, where it came from, how to read the common complexity classes, and how to analyze your own code step by step. Along the way we will look at concrete numbers — because the real power of Big O only becomes obvious when you see what happens to a quadratic algorithm as the input climbs from thousands to millions.
 
-<KeyTakeaways>
+<Callout title="Key takeaways">
 
 - Big O notation describes how an algorithm's time or memory use grows as the input size grows; it deliberately ignores constants and hardware differences.
 - The common classes, from fastest to slowest growth, are O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ), and O(n!).
@@ -13,7 +12,7 @@ This article explains what Big O actually measures, where it came from, how to r
 - Analyze code by counting how loops, recursion, and library calls scale with the input, then keep only the fastest-growing term.
 - Big O is a worst-case, large-input lens: for tiny inputs, constants and cache behavior can matter more than the complexity class.
 
-</KeyTakeaways>
+</Callout>
 
 ## A Short History: From Number Theory to Everyday Code
 
@@ -168,4 +167,12 @@ Look up the documented complexity of each call and combine them with the same ad
 
 Big O notation endures because it answers the one question benchmarks cannot: what happens when the data gets bigger? By stripping away constants and hardware, it exposes the growth curve that decides whether a design survives success. Learn the common classes, practice counting loops and recursion, watch for hidden quadratic behavior in library calls, and pair that insight with real measurements. Master both, and "it works on my test file" becomes "it will still work at a hundred times the scale."
 
-<ToolBox tools={[{ name: 'Code Diff Checker', href: 'https://meridianparagon.com/code-diff-checker', benefit: 'Compare two versions of an algorithm side by side to see exactly what changed.' }, { name: 'Code Beautifier', href: 'https://meridianparagon.com/code-beautifier', benefit: 'Format messy code so loops and nesting — the things that drive complexity — are easy to spot.' }, { name: 'Regex Tester', href: 'https://meridianparagon.com/regex-tester', benefit: 'Test patterns live and watch out for expressions that can backtrack catastrophically.' }, { name: 'JSON Formatter', href: 'https://meridianparagon.com/json-formatter', benefit: 'Pretty-print nested JSON to understand the data structures your code must traverse.' }, { name: 'SQL Formatter', href: 'https://meridianparagon.com/sql-formatter', benefit: 'Clean up complex queries so joins and subqueries that multiply row counts stand out.' }]} />
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Code Diff Checker](https://meridianparagon.com/code-diff-checker) — Compare two versions of an algorithm side by side to see exactly what changed.
+- [Code Beautifier](https://meridianparagon.com/code-beautifier) — Format messy code so loops and nesting — the things that drive complexity — are easy to spot.
+- [Regex Tester](https://meridianparagon.com/regex-tester) — Test patterns live and watch out for expressions that can backtrack catastrophically.
+- [JSON Formatter](https://meridianparagon.com/json-formatter) — Pretty-print nested JSON to understand the data structures your code must traverse.
+- [SQL Formatter](https://meridianparagon.com/sql-formatter) — Clean up complex queries so joins and subqueries that multiply row counts stand out.

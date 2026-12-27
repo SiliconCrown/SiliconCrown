@@ -1,11 +1,10 @@
 import { Callout } from '@/components/Callout';
-import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
 
 Every program you run — a browser tab, a spreadsheet recalculation, a game rendering its next frame — eventually becomes a stream of very small orders carried out by the central processing unit, or CPU. A modern processor can retire billions of those orders per second, yet each individual instruction is almost embarrassingly simple: add two numbers, copy a value from memory, compare two registers, jump somewhere else if a condition holds. The magic is not in any single instruction. It is in the machinery that fetches, decodes, and executes them in a carefully choreographed flow, overlapping the work so that dozens of instructions are in flight at once without ever breaking the illusion that your program ran one step at a time, in order.
 
 This article walks through that machinery from first principles. We will follow an instruction from memory into the processor, see how decoding turns bits into control signals, examine why pipelining transformed performance, and look at the hazards, predictions, and caches that determine whether a fast clock speed actually translates into fast software. By the end, terms like branch misprediction, superscalar, and out-of-order execution should feel like concrete mechanisms rather than marketing vocabulary.
 
-<KeyTakeaways>
+<Callout title="Key takeaways">
 
 - A CPU repeatedly fetches an instruction, decodes what it means, executes it, and writes back the result — the classic instruction cycle.
 - Pipelining overlaps these stages like an assembly line, so throughput rises even though each instruction still takes several cycles.
@@ -13,7 +12,7 @@ This article walks through that machinery from first principles. We will follow 
 - Branch prediction and caches exist because waiting for memory or for a decision would otherwise stall the pipeline constantly.
 - Clock speed alone says little; instructions per cycle, memory latency, and workload shape matter just as much.
 
-</KeyTakeaways>
+</Callout>
 
 ## Background: From Stored Programs to Gigahertz
 
@@ -114,4 +113,12 @@ Many reasons: thermal throttling reduces clock speed under sustained load, other
 
 A CPU executing your program is best understood as a system for keeping simple operations flowing: fetch ahead, decode in parallel, schedule independent work out of order, predict branches, speculate, and retire results in order to preserve the illusion of simple sequential execution. Pipelining supplies throughput, caches and prefetchers fight memory latency, and prediction fights control uncertainty. When performance surprises you — in either direction — the explanation almost always lives in one of those mechanisms. Learn to ask where the pipeline is stalling, and you have learned to think like the hardware.
 
-<ToolBox tools={[{ name: 'Binary Hex Text Converter', href: 'https://meridianparagon.com/binary-hex-text-converter', benefit: 'See exactly how text becomes the bit patterns a CPU fetches and decodes.' }, { name: 'Number Base Converter', href: 'https://meridianparagon.com/number-base-converter', benefit: 'Convert between binary, decimal, and hexadecimal while reading machine-level values.' }, { name: 'Text to Binary Converter', href: 'https://meridianparagon.com/text-to-binary-converter', benefit: 'Turn any string into the raw binary representation stored in memory.' }, { name: 'Data Size Converter', href: 'https://meridianparagon.com/data-size-converter', benefit: 'Compare cache, memory, and file sizes in consistent units.' }, { name: 'Chmod Calculator', href: 'https://meridianparagon.com/chmod-calculator', benefit: 'Work out Unix file permission bits without memorizing the octal values.' }]} />
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Binary Hex Text Converter](https://meridianparagon.com/binary-hex-text-converter) — See exactly how text becomes the bit patterns a CPU fetches and decodes.
+- [Number Base Converter](https://meridianparagon.com/number-base-converter) — Convert between binary, decimal, and hexadecimal while reading machine-level values.
+- [Text to Binary Converter](https://meridianparagon.com/text-to-binary-converter) — Turn any string into the raw binary representation stored in memory.
+- [Data Size Converter](https://meridianparagon.com/data-size-converter) — Compare cache, memory, and file sizes in consistent units.
+- [Chmod Calculator](https://meridianparagon.com/chmod-calculator) — Work out Unix file permission bits without memorizing the octal values.

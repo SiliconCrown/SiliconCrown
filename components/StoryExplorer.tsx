@@ -4,14 +4,14 @@ import { useMemo, useState } from 'react';
 import { posts } from '@/content/posts';
 import { PostCard } from './PostCard';
 
-const categories = ['All articles', 'Artificial Intelligence', 'Programming', 'Web Development', 'Cybersecurity', 'Data & Algorithms', 'Systems & Tools'] as const;
+const categories = ['All stories', 'Artificial Intelligence', 'Programming', 'Web Development', 'Cybersecurity', 'Data & Algorithms', 'Systems & Tools'] as const;
 
 export function StoryExplorer() {
-  const [category, setCategory] = useState<typeof categories[number]>('All articles');
+  const [category, setCategory] = useState<typeof categories[number]>('All stories');
   const [sort, setSort] = useState('latest');
-  const [shown, setShown] = useState(9);
+  const [shown, setShown] = useState(6);
   const filtered = useMemo(() => {
-    const list = posts.filter((post) => category === 'All articles' || post.category === category);
+    const list = posts.filter((post) => category === 'All stories' || post.category === category);
     if (sort === 'popular') list.sort((a, b) => b.popular - a.popular);
     if (sort === 'reading') list.sort((a, b) => a.readTime - b.readTime);
     if (sort === 'latest') list.sort((a, b) => b.date.localeCompare(a.date));

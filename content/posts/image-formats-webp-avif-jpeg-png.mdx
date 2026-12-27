@@ -1,15 +1,14 @@
 import { Callout } from '@/components/Callout';
-import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
 
 Images are usually the heaviest thing on a web page — often more than half of everything a visitor downloads. That makes the humble choice of image format one of the highest-leverage decisions in web development: pick well and your pages load faster, cost less to serve, and look just as good; pick poorly and you ship megabytes nobody needed. Four formats dominate the conversation today. JPEG and PNG are the veterans from the 1990s, WebP is Google's widely adopted successor, and AVIF is the newest contender built on modern video compression. This guide explains how each one actually works, where each one wins, and how to choose — with numbers you can sanity-check against your own files.
 
-<KeyTakeaways>
+<Callout title="Key takeaways">
 - JPEG is still fine for photographs, but WebP typically produces files roughly 25–35% smaller at similar visual quality, and AVIF often goes further.
 - PNG is lossless and supports transparency, which makes it right for logos, screenshots, and sharp graphics — but terrible for photographs.
 - WebP and AVIF both support transparency and animation, so they can replace PNG and GIF in most cases.
 - Browser support is no longer the blocker it was: WebP works in every modern browser, and AVIF is supported by all major browsers released in recent years.
 - The format matters less than the workflow: resize to the display size first, then compress, then serve modern formats with a fallback.
-</KeyTakeaways>
+</Callout>
 
 ## A Short History of the Four Formats
 
@@ -138,4 +137,12 @@ Indirectly, yes. Search engines use page-speed signals, and images are usually t
 
 The format wars are effectively over, and the winner is "all of them, each where it belongs." JPEG remains the compatibility floor, PNG the lossless specialist, WebP the dependable modern default, and AVIF the efficiency champion for sites willing to spend encoding time. Resize first, compress thoughtfully, serve modern formats with fallbacks, and your pages will be lighter for every visitor — no redesign required.
 
-<ToolBox tools={[{ name: 'Image Compressor', href: 'https://meridianparagon.com/image-compressor', benefit: 'Shrink photos and graphics while keeping them looking sharp.' }, { name: 'Compress Image to KB', href: 'https://meridianparagon.com/compress-image-to-kb', benefit: 'Hit an exact file-size target for uploads with strict limits.' }, { name: 'JPG to WebP Converter', href: 'https://meridianparagon.com/jpg-to-webp', benefit: 'Convert JPEGs to WebP for noticeably smaller web images.' }, { name: 'WebP to JPG Converter', href: 'https://meridianparagon.com/webp-to-jpg', benefit: 'Turn WebP files back into universally compatible JPEGs.' }, { name: 'Image Resizer', href: 'https://meridianparagon.com/image-resizer', benefit: 'Resize images to the exact dimensions your layout needs.' }]} />
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Image Compressor](https://meridianparagon.com/image-compressor) — Shrink photos and graphics while keeping them looking sharp.
+- [Compress Image to KB](https://meridianparagon.com/compress-image-to-kb) — Hit an exact file-size target for uploads with strict limits.
+- [JPG to WebP Converter](https://meridianparagon.com/jpg-to-webp) — Convert JPEGs to WebP for noticeably smaller web images.
+- [WebP to JPG Converter](https://meridianparagon.com/webp-to-jpg) — Turn WebP files back into universally compatible JPEGs.
+- [Image Resizer](https://meridianparagon.com/image-resizer) — Resize images to the exact dimensions your layout needs.

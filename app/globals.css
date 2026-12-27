@@ -12,26 +12,3 @@
 @media(max-width:900px){.hero{gap:28px}.hero-visual{height:360px}.feature-row{grid-template-columns:1fr}.feature-side{grid-template-columns:1fr 1fr;grid-template-rows:auto}.post-grid{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:1.4fr 1fr 1fr}.footer-grid>div:last-child{display:none}.article-layout{grid-template-columns:140px minmax(0,1fr);gap:35px}}
 @media(max-width:640px){.wrap{width:min(100% - 32px,540px)}.announcement{font-size:10px}.topbar{height:68px}.navlinks{display:none;position:absolute;top:67px;left:0;right:0;background:var(--paper);padding:18px 24px 24px;border-bottom:1px solid var(--line);flex-direction:column;gap:18px}.navlinks.open{display:flex}.menu-btn{display:grid}.subscribe-btn{display:none}.hero{padding:42px 0 35px;grid-template-columns:1fr;gap:26px}.hero h1{font-size:53px;letter-spacing:-3.7px}.hero-copy{font-size:14px}.hero-visual{height:330px}.ticker-inner{justify-content:flex-start}.ticker-topics{gap:20px}.section-head{margin:48px 0 20px;align-items:start;flex-direction:column;gap:8px}.section-head h2{font-size:29px}.filters{align-items:flex-start}.chips{gap:6px}.chip{padding:8px 12px;font-size:10px}.sort{margin-left:auto}.feature-card{grid-template-columns:1fr}.feature-image{height:210px;min-height:0}.feature-content{padding:22px}.feature-content h3{font-size:22px}.feature-side{grid-template-columns:1fr}.mini-feature{grid-template-columns:100px 1fr}.mini-feature img{width:100px;height:100px}.post-grid{grid-template-columns:1fr;gap:14px}.post-image{height:220px}.post-body{padding:17px}.split-section{grid-template-columns:1fr;margin:65px auto}.newsletter,.editor-card{padding:27px}.newsletter h2{font-size:30px}.topic-strip{grid-template-columns:repeat(2,1fr);margin-bottom:55px}.footer-grid{grid-template-columns:1fr 1fr;gap:28px}.footer-grid>div:first-child{grid-column:1/-1}.footer-grid>div:last-child{display:block}.footer-bottom{gap:12px;flex-direction:column}.socials{flex-wrap:wrap}.article-breadcrumb{padding:23px 0}.article-header{margin:20px auto 25px}.article-header h1{font-size:39px;letter-spacing:-2px}.article-header>p{font-size:14px}.article-byline{flex-wrap:wrap;font-size:10px}.article-cover{height:270px;margin-bottom:32px;border-radius:17px}.article-layout{display:block}.article-aside{display:none}.article-content{font-size:15px;line-height:1.85}.article-content .article-h2{font-size:24px;margin-top:34px}.related-section{margin-top:55px}.not-found h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-
-/* Real publication additions: key takeaways, tool box, tables, code */
-.key-takeaways{border:1px solid var(--line);border-left:4px solid #91ad5d;background:var(--soft);border-radius:15px;padding:19px 22px;margin:28px 0;font-size:14px;line-height:1.75}
-.key-takeaways-title{display:block;font:700 11px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.13em;margin-bottom:10px}
-.key-takeaways ul{margin:0;padding-left:20px}
-.key-takeaways li{padding:3px 0}
-.tool-box{border:1px solid var(--line);background:var(--paper);border-radius:18px;padding:24px 26px;margin:40px 0 10px;box-shadow:var(--shadow)}
-.tool-box-title{font:800 22px Manrope,sans-serif;letter-spacing:-.6px;margin:0 0 8px}
-.tool-box-intro{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 16px}
-.tool-box-intro a{color:#78964b;text-decoration:underline;text-underline-offset:3px}
-.tool-box-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.tool-box-list li{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line);padding-top:12px}
-.tool-box-list a{font-weight:700;color:var(--ink)}
-.tool-box-list a:hover{color:#78964b}
-.tool-box-list span{color:var(--muted);font-size:13px;line-height:1.6}
-.article-table-wrap{overflow-x:auto;margin:28px 0;border:1px solid var(--line);border-radius:14px}
-.article-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}
-.article-table th,.article-table td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-.article-table thead th{background:var(--soft);font-weight:700}
-.article-table tbody tr:last-child td{border-bottom:0}
-.article-code{background:#18231d;color:#eaf4e8;border-radius:14px;padding:18px 20px;overflow-x:auto;font:13px/1.7 'DM Mono',monospace;margin:26px 0}
-.article-content code{font-family:'DM Mono',monospace;font-size:.92em;background:var(--soft);padding:2px 6px;border-radius:6px}
-.article-code code{background:none;padding:0}

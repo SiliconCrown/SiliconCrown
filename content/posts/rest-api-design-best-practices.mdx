@@ -1,11 +1,10 @@
 import { Callout } from '@/components/Callout';
-import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
 
 A well-designed REST API feels obvious in hindsight. You can guess the URL for a resource you have never seen, predict what a status code means before reading the body, and upgrade your client on your own schedule because the provider did not break you overnight. A poorly designed API, by contrast, leaks its database schema, returns success codes for failures, and forces every consumer into defensive guesswork. The difference rarely comes down to talent; it comes down to a handful of conventions applied consistently, plus the discipline to treat the API as a product with users rather than as a thin wrapper over internal code.
 
 This guide covers those conventions in practical depth: modeling resources, choosing HTTP methods and status codes correctly, handling errors, pagination, filtering, authentication, idempotency, and versioning. The examples use a simple bookstore domain, but the principles apply whether you are building a public platform API or an internal service boundary between two teams. REST was described by Roy Fielding in his doctoral dissertation in 2000, and while many APIs today are REST-inspired rather than strictly RESTful, the core ideas — resources, uniform interface, statelessness — remain the shared vocabulary of web development.
 
-<KeyTakeaways>
+<Callout title="Key takeaways">
 
 - Model nouns, not verbs: URLs identify resources, and HTTP methods supply the action.
 - Use status codes precisely — clients, caches, and monitoring tools all depend on them.
@@ -13,7 +12,7 @@ This guide covers those conventions in practical depth: modeling resources, choo
 - Design for change from day one: additive changes are safe, breaking changes need a new version.
 - Pagination, idempotency, and consistent naming are not polish; they are what make an API usable at scale.
 
-</KeyTakeaways>
+</Callout>
 
 ## Background: What REST Actually Claims
 
@@ -151,4 +150,12 @@ If clients consistently need to assemble screens from many resources, if payload
 
 Good REST design is mostly the disciplined application of a few ideas: resources named as nouns, methods and status codes used truthfully, structured errors, safe evolution through additive change and explicit versioning, and attention to the operational details — pagination, idempotency, authorization, caching — that determine whether an API survives contact with real clients and real networks. Build those habits into templates, linters, and code review, and consistency stops depending on individual memory. Your future consumers, including your future self, will thank you.
 
-<ToolBox tools={[{ name: 'API Tester', href: 'https://meridianparagon.com/api-tester', benefit: 'Send requests to your endpoints and inspect status codes and responses live.' }, { name: 'JSON to TypeScript', href: 'https://meridianparagon.com/json-to-typescript', benefit: 'Turn example API responses into typed interfaces for your client code.' }, { name: 'cURL to Code Converter', href: 'https://meridianparagon.com/curl-to-code-converter', benefit: 'Convert a working cURL command into fetch, Python, or other client code.' }, { name: 'HTTP Status Code Reference', href: 'https://meridianparagon.com/http-status-code-reference', benefit: 'Check the exact meaning of any status code before you ship it.' }, { name: 'Webhook Tester', href: 'https://meridianparagon.com/webhook-tester', benefit: 'Receive and inspect webhook payloads while building event callbacks.' }]} />
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [API Tester](https://meridianparagon.com/api-tester) — Send requests to your endpoints and inspect status codes and responses live.
+- [JSON to TypeScript](https://meridianparagon.com/json-to-typescript) — Turn example API responses into typed interfaces for your client code.
+- [cURL to Code Converter](https://meridianparagon.com/curl-to-code-converter) — Convert a working cURL command into fetch, Python, or other client code.
+- [HTTP Status Code Reference](https://meridianparagon.com/http-status-code-reference) — Check the exact meaning of any status code before you ship it.
+- [Webhook Tester](https://meridianparagon.com/webhook-tester) — Receive and inspect webhook payloads while building event callbacks.

@@ -1,11 +1,10 @@
 import { Callout } from '@/components/Callout';
-import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
 
 Every time your browser shows a padlock icon, an elaborate cryptographic negotiation has just taken place in a fraction of a second. Your browser and a server that may be on another continent — two machines that have never met, communicating over networks neither of them controls — have agreed on secret keys, verified each other's identity, and established a channel that eavesdroppers cannot read or tamper with. That protocol is TLS, Transport Layer Security, and HTTPS is simply ordinary HTTP carried inside it.
 
 This article unpacks how that works: the two kinds of encryption TLS combines, the step-by-step handshake that starts every secure connection, the certificate system that makes trust possible, and the attacks the design defends against. By the end, the padlock should feel less like magic and more like engineering — ingenious engineering, but engineering you can reason about.
 
-<KeyTakeaways>
+<Callout title="Key takeaways">
 
 - HTTPS is HTTP inside TLS; TLS provides confidentiality, integrity, and server authentication for the connection.
 - TLS combines asymmetric cryptography (for identity and key agreement) with fast symmetric encryption (for the actual data).
@@ -13,7 +12,7 @@ This article unpacks how that works: the two kinds of encryption TLS combines, t
 - Certificates bind a domain name to a public key, signed by a certificate authority your browser already trusts.
 - Encryption protects data in transit, not data at the endpoints — a padlock means the connection is private, not that the site is honest.
 
-</KeyTakeaways>
+</Callout>
 
 ## Background: Why the Web Needed a Lock
 
@@ -143,4 +142,12 @@ It protects your traffic from other people on that network and from the network 
 
 HTTPS works because it layers simple ideas with great care: asymmetric cryptography to establish identity and agree on secrets, ephemeral Diffie–Hellman so yesterday's traffic stays safe even if tomorrow's key leaks, fast authenticated symmetric encryption for the data itself, and a certificate system that ties keys to domain names through auditable authorities. None of it requires trusting the network — that is the point. The next time a padlock appears, you will know a one-round-trip negotiation just verified a stranger's identity and sealed your conversation against everyone in between. Few technologies protect so many people so quietly.
 
-<ToolBox tools={[{ name: 'SSL Checker', href: 'https://meridianparagon.com/ssl-checker', benefit: 'Inspect any site\'s certificate, expiry date, and chain of trust in seconds.' }, { name: 'Base64 Encoder', href: 'https://meridianparagon.com/base64-encoder', benefit: 'Encode and decode Base64 — the text format certificates and keys are commonly stored in.' }, { name: 'HMAC Generator', href: 'https://meridianparagon.com/hmac-generator', benefit: 'See how keyed hashes authenticate messages, the same idea behind TLS integrity checks.' }, { name: 'JWT Decoder', href: 'https://meridianparagon.com/jwt-decoder', benefit: 'Decode JSON Web Tokens to see how signed claims travel over secure connections.' }, { name: 'URL Encoder', href: 'https://meridianparagon.com/url-encoder', benefit: 'Percent-encode special characters so URLs survive the trip exactly as intended.' }]} />
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [SSL Checker](https://meridianparagon.com/ssl-checker) — Inspect any site's certificate, expiry date, and chain of trust in seconds.
+- [Base64 Encoder](https://meridianparagon.com/base64-encoder) — Encode and decode Base64 — the text format certificates and keys are commonly stored in.
+- [HMAC Generator](https://meridianparagon.com/hmac-generator) — See how keyed hashes authenticate messages, the same idea behind TLS integrity checks.
+- [JWT Decoder](https://meridianparagon.com/jwt-decoder) — Decode JSON Web Tokens to see how signed claims travel over secure connections.
+- [URL Encoder](https://meridianparagon.com/url-encoder) — Percent-encode special characters so URLs survive the trip exactly as intended.

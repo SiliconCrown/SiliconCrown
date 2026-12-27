@@ -1,15 +1,14 @@
 import { Callout } from '@/components/Callout';
-import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
 
 Every software team eventually argues about branches. How long should a feature branch live? Which branch gets deployed? Where do hotfixes go? The answers a team settles on — its branching strategy — quietly shape how fast it can ship, how painful merges feel, and how confident anyone is that the code in production actually works. Three strategies dominate the discussion: GitFlow, the elaborate model from 2010; GitHub Flow, its deliberately simpler rival; and trunk-based development, the minimalist approach favored by many high-performing engineering organizations. None is universally correct. This guide explains how each works, what each costs, and how to choose based on how your team actually releases software.
 
-<KeyTakeaways>
+<Callout title="Key takeaways">
 - GitFlow suits versioned, scheduled releases (desktop apps, libraries, regulated products) but adds ceremony that slows continuous delivery.
 - GitHub Flow — short-lived branches off main, pull requests, deploy on merge — fits most web products with a single production version.
 - Trunk-based development pushes integration to the extreme: everyone merges to one trunk daily, protected by tests and feature flags.
 - The real enemy is the long-lived branch: the longer code lives apart, the more expensive and risky the eventual merge.
 - Choose based on your release model first; the branching strategy should follow from it, not the other way around.
-</KeyTakeaways>
+</Callout>
 
 ## Why Branching Strategy Matters
 
@@ -132,4 +131,12 @@ Cut a release branch from main when you need to stabilize a version, cherry-pick
 
 Branching strategies are answers to a question about releases. If you ship versioned software on a schedule and support old versions, GitFlow's structure is a feature. If you deploy one web product continuously, GitHub Flow gives you nearly all the benefit with a fraction of the ceremony. If your tests, CI, and culture can support it, trunk-based development removes integration pain almost entirely. Whichever you choose, keep branches short, keep main releasable, and let the strategy serve the shipping — never the reverse.
 
-<ToolBox tools={[{ name: 'Gitignore Generator', href: 'https://meridianparagon.com/gitignore-generator', benefit: 'Create a clean .gitignore for any language or framework.' }, { name: 'Slug Generator', href: 'https://meridianparagon.com/slug-generator', benefit: 'Turn branch and feature names into tidy URL-safe slugs.' }, { name: 'UUID Generator', href: 'https://meridianparagon.com/uuid-generator', benefit: 'Generate unique IDs for records, tests, and fixtures.' }, { name: 'Unix Timestamp Converter', href: 'https://meridianparagon.com/unix-timestamp-converter', benefit: 'Convert between Unix timestamps and readable dates.' }, { name: 'Cron Expression Explainer', href: 'https://meridianparagon.com/cron-expression-explainer', benefit: 'Decode cron schedules for CI and deployment jobs.' }]} />
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Gitignore Generator](https://meridianparagon.com/gitignore-generator) — Create a clean .gitignore for any language or framework.
+- [Slug Generator](https://meridianparagon.com/slug-generator) — Turn branch and feature names into tidy URL-safe slugs.
+- [UUID Generator](https://meridianparagon.com/uuid-generator) — Generate unique IDs for records, tests, and fixtures.
+- [Unix Timestamp Converter](https://meridianparagon.com/unix-timestamp-converter) — Convert between Unix timestamps and readable dates.
+- [Cron Expression Explainer](https://meridianparagon.com/cron-expression-explainer) — Decode cron schedules for CI and deployment jobs.

@@ -1,9 +1,16 @@
 import { Callout } from '@/components/Callout';
-import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
 
 Before your browser can load a single image, stylesheet, or line of text, it must answer a deceptively simple question: where is this website? Humans remember names like example.org; computers route traffic to numeric IP addresses such as 93.184.216.34 or its IPv6 equivalent. The Domain Name System, or DNS, is the distributed directory that translates between the two. It is one of the oldest and most critical systems on the internet — designed in the early 1980s, running billions of queries every day, and so reliable that we notice it only when it breaks, at which point, as engineers like to joke, it is always DNS. This article follows a lookup from the moment you press Enter to the moment an answer returns, explains the record types that make email and the modern web work, and shows how caching, encryption, and anycast keep the whole system fast and resilient.
 
-<KeyTakeaways items={['DNS is a hierarchical, distributed database: root servers point to top-level domain servers, which point to the authoritative servers for each domain.', 'Your device usually asks a recursive resolver, which does the legwork of chasing referrals and caches answers for a time set by each record\'s TTL.', 'Record types matter beyond addresses — MX routes email, TXT carries verification and anti-spoofing data, and CNAME creates aliases.', 'Classic DNS is unencrypted, so modern deployments add DNS over HTTPS or TLS to protect privacy and integrity on the wire.', 'Caching is why DNS is fast and why changes take time to propagate: resolvers honor TTLs, not your urgency.']} />
+<Callout title="Key takeaways">
+
+  - DNS is a hierarchical, distributed database: root servers point to top-level domain servers, which point to the authoritative servers for each domain.
+  - Your device usually asks a recursive resolver, which does the legwork of chasing referrals and caches answers for a time set by each record's TTL.
+  - Record types matter beyond addresses — MX routes email, TXT carries verification and anti-spoofing data, and CNAME creates aliases.
+  - Classic DNS is unencrypted, so modern deployments add DNS over HTTPS or TLS to protect privacy and integrity on the wire.
+  - Caching is why DNS is fast and why changes take time to propagate: resolvers honor TTLs, not your urgency.
+
+</Callout>
 
 ## Background: From a Single File to a Global Directory
 
@@ -115,4 +122,12 @@ Cached answers keep working until their TTLs expire, then names stop resolving a
 
 DNS endures because its core idea — delegate authority down a tree, cache aggressively, and keep each answer small — scales from a research network to the entire planet without redesign. Every website visit, email delivery, and API call begins with this quiet negotiation between your device, a resolver, and a chain of servers that each know one small piece of the map. Understanding it pays off constantly: migrations stop being mysterious, outages become diagnosable, and privacy choices become deliberate. The next time a page fails to load, you will know where to look first — and the free tools below will help you inspect records, addresses, and certificates in seconds.
 
-<ToolBox tools={[{ name: 'DNS Lookup', href: 'https://meridianparagon.com/dns-lookup', benefit: 'Check A, MX, TXT, and other DNS records for any domain instantly.' }, { name: 'IP Lookup', href: 'https://meridianparagon.com/ip-lookup', benefit: 'Find the location, provider, and details behind any IP address.' }, { name: 'SSL Checker', href: 'https://meridianparagon.com/ssl-checker', benefit: 'Verify a site\'s TLS certificate, issuer, and expiry date in one click.' }, { name: 'What Is My IP', href: 'https://meridianparagon.com/what-is-my-ip', benefit: 'See the public IP address your connection is using right now.' }, { name: 'Domain Age Checker', href: 'https://meridianparagon.com/domain-age-checker', benefit: 'Look up how old a domain is and when it was first registered.' }]} />
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [DNS Lookup](https://meridianparagon.com/dns-lookup) — Check A, MX, TXT, and other DNS records for any domain instantly.
+- [IP Lookup](https://meridianparagon.com/ip-lookup) — Find the location, provider, and details behind any IP address.
+- [SSL Checker](https://meridianparagon.com/ssl-checker) — Verify a site's TLS certificate, issuer, and expiry date in one click.
+- [What Is My IP](https://meridianparagon.com/what-is-my-ip) — See the public IP address your connection is using right now.
+- [Domain Age Checker](https://meridianparagon.com/domain-age-checker) — Look up how old a domain is and when it was first registered.

@@ -1,11 +1,10 @@
 import { Callout } from '@/components/Callout';
-import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
 
 Few technology decisions follow a project as long as its database. Code can be refactored in a weekend; migrating millions of rows between database paradigms is a project measured in months. That is why the SQL versus NoSQL question — relational tables with a fixed schema, or one of the flexible alternatives that emerged in the late 2000s — deserves more than fashion-driven answers. The right choice depends on the shape of your data, the questions you will ask of it, and how it must behave when hardware fails.
 
 This article explains what each family actually is, how they differ under the hood, and how to choose between them with a clear-eyed framework. We will look at concrete examples — an orders system, a product catalog, a social feed — and at the increasingly common answer that is neither pure SQL nor pure NoSQL, but a deliberate combination.
 
-<KeyTakeaways>
+<Callout title="Key takeaways">
 
 - SQL databases store data in tables with a predefined schema and excel at relationships, joins, and strong consistency.
 - NoSQL is an umbrella term covering document, key-value, wide-column, and graph databases, each optimized for different access patterns.
@@ -13,7 +12,7 @@ This article explains what each family actually is, how they differ under the ho
 - Modern systems blur the line: relational databases support JSON, and many NoSQL stores now offer transactions.
 - Choose by access patterns and consistency needs, not by hype — and expect many real systems to use both.
 
-</KeyTakeaways>
+</Callout>
 
 ## Background: Two Eras of Data
 
@@ -146,4 +145,12 @@ SQL. It is the lingua franca of data, transfers to every relational system, and 
 
 SQL and NoSQL are not rivals so much as answers to different questions. Relational databases bet that structure, integrity, and flexible querying matter most; NoSQL systems bet that flexibility, availability, and scale-out matter more for a particular workload. The winning move is to name your actual constraints — data shape, query patterns, consistency needs, realistic scale, team expertise — and let them pick the tool. Start simple, measure honestly, and add specialized stores when evidence, not fashion, says so. Your future self, spared a painful migration, will thank you.
 
-<ToolBox tools={[{ name: 'CSV to JSON Converter', href: 'https://meridianparagon.com/csv-to-json', benefit: 'Turn tabular CSV exports into JSON documents ready for a document store.' }, { name: 'JSON to CSV Converter', href: 'https://meridianparagon.com/json-to-csv', benefit: 'Flatten JSON records back into rows and columns for spreadsheets or SQL imports.' }, { name: 'JSON Validator', href: 'https://meridianparagon.com/json-validator', benefit: 'Check that your documents are well-formed before they reach the database.' }, { name: 'XML to JSON Converter', href: 'https://meridianparagon.com/xml-to-json', benefit: 'Migrate legacy XML data into the JSON shape modern stores expect.' }, { name: 'YAML to JSON Converter', href: 'https://meridianparagon.com/yaml-to-json', benefit: 'Convert YAML configuration and seed data into JSON in one paste.' }]} />
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [CSV to JSON Converter](https://meridianparagon.com/csv-to-json) — Turn tabular CSV exports into JSON documents ready for a document store.
+- [JSON to CSV Converter](https://meridianparagon.com/json-to-csv) — Flatten JSON records back into rows and columns for spreadsheets or SQL imports.
+- [JSON Validator](https://meridianparagon.com/json-validator) — Check that your documents are well-formed before they reach the database.
+- [XML to JSON Converter](https://meridianparagon.com/xml-to-json) — Migrate legacy XML data into the JSON shape modern stores expect.
+- [YAML to JSON Converter](https://meridianparagon.com/yaml-to-json) — Convert YAML configuration and seed data into JSON in one paste.

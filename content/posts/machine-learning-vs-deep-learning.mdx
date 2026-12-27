@@ -1,11 +1,10 @@
 import { Callout } from '@/components/Callout';
-import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
 
 Machine learning and deep learning are often presented as rival technologies, as if a team must choose a side. In reality, deep learning is a subset of machine learning — one family of techniques within a much larger field — and the real question is not which is better in the abstract but which fits a given problem, dataset, and budget. Classical machine learning methods such as decision trees, random forests, and logistic regression remain the right tool for a large share of real-world tasks, particularly with structured, tabular data. Deep learning dominates where the data is unstructured and abundant: images, audio, natural language, and other domains where the features that matter are too complex for humans to specify by hand.
 
 This article explains what actually differs between the two: how features are obtained, how much data each approach needs, what computing resources they consume, how interpretable their decisions are, and where each tends to win or fail. We will use concrete examples throughout, because the distinction becomes clearest when you watch both approaches attack the same problem.
 
-<KeyTakeaways>
+<Callout title="Key takeaways">
 
 - Deep learning is a branch of machine learning based on multi-layer neural networks; it is not a separate field.
 - The core difference is feature engineering: classical ML usually relies on human-designed features, deep learning learns features from raw data.
@@ -13,7 +12,7 @@ This article explains what actually differs between the two: how features are ob
 - On small or tabular datasets, classical methods are often faster, cheaper, and more accurate.
 - Interpretability, latency, and maintenance cost should weigh as heavily as raw accuracy in the choice.
 
-</KeyTakeaways>
+</Callout>
 
 ## Background: One Field, Nested Ideas
 
@@ -109,4 +108,12 @@ Start with classical machine learning fundamentals: data cleaning, train-test sp
 
 Machine learning is the field; deep learning is its most powerful and most demanding branch. Classical methods win on structured data, small datasets, tight budgets, and problems where explanation matters. Deep learning wins where raw, unstructured data is plentiful and the features are too rich to design by hand. The skill is not loyalty to either camp but diagnosis: look at your data's shape and size, your latency and interpretability constraints, and your baseline results, then choose — or combine — accordingly. That judgment, more than any single algorithm, is what makes machine learning work in practice.
 
-<ToolBox tools={[{ name: 'Image Caption Generator', href: 'https://meridianparagon.com/image-caption-generator', benefit: 'See a deep learning model describe an image in natural language.' }, { name: 'Background Remover', href: 'https://meridianparagon.com/background-remover', benefit: 'Try computer vision segmentation on your own photos in seconds.' }, { name: 'Image to Text', href: 'https://meridianparagon.com/image-to-text', benefit: 'Extract text from images with optical character recognition.' }, { name: 'Text to PDF', href: 'https://meridianparagon.com/text-to-pdf', benefit: 'Turn your study notes on ML concepts into a shareable PDF.' }, { name: 'Markdown Editor', href: 'https://meridianparagon.com/markdown-editor', benefit: 'Draft and preview technical writing with live markdown rendering.' }]} />
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Image Caption Generator](https://meridianparagon.com/image-caption-generator) — See a deep learning model describe an image in natural language.
+- [Background Remover](https://meridianparagon.com/background-remover) — Try computer vision segmentation on your own photos in seconds.
+- [Image to Text](https://meridianparagon.com/image-to-text) — Extract text from images with optical character recognition.
+- [Text to PDF](https://meridianparagon.com/text-to-pdf) — Turn your study notes on ML concepts into a shareable PDF.
+- [Markdown Editor](https://meridianparagon.com/markdown-editor) — Draft and preview technical writing with live markdown rendering.
