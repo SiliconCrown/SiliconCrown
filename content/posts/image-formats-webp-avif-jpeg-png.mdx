@@ -1,0 +1,141 @@
+import { Callout } from '@/components/Callout';
+import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
+
+Images are usually the heaviest thing on a web page — often more than half of everything a visitor downloads. That makes the humble choice of image format one of the highest-leverage decisions in web development: pick well and your pages load faster, cost less to serve, and look just as good; pick poorly and you ship megabytes nobody needed. Four formats dominate the conversation today. JPEG and PNG are the veterans from the 1990s, WebP is Google's widely adopted successor, and AVIF is the newest contender built on modern video compression. This guide explains how each one actually works, where each one wins, and how to choose — with numbers you can sanity-check against your own files.
+
+<KeyTakeaways>
+- JPEG is still fine for photographs, but WebP typically produces files roughly 25–35% smaller at similar visual quality, and AVIF often goes further.
+- PNG is lossless and supports transparency, which makes it right for logos, screenshots, and sharp graphics — but terrible for photographs.
+- WebP and AVIF both support transparency and animation, so they can replace PNG and GIF in most cases.
+- Browser support is no longer the blocker it was: WebP works in every modern browser, and AVIF is supported by all major browsers released in recent years.
+- The format matters less than the workflow: resize to the display size first, then compress, then serve modern formats with a fallback.
+</KeyTakeaways>
+
+## A Short History of the Four Formats
+
+JPEG arrived in 1992, standardized by the Joint Photographic Experts Group, and it was designed for exactly one job: storing photographs efficiently. It exploits the fact that human vision is far more sensitive to brightness than to color detail, so it can throw away a surprising amount of information before anyone notices. PNG followed in 1996 as a patent-free, lossless alternative aimed at graphics — diagrams, icons, text, and anything with hard edges where JPEG's artifacts look awful. For about two decades, that pair, plus GIF for animation, was essentially the whole web.
+
+WebP was released by Google in 2010, derived from the VP8 video codec. It was the first format to seriously challenge JPEG on photographs while also offering transparency and animation in a single file. Adoption was slow at first because Safari held out for years, but since Safari 14 in 2020, WebP support is effectively universal among browsers people actually use.
+
+AVIF is the newest of the four. It is based on the AV1 video codec, developed by the Alliance for Open Media — a consortium that includes Google, Apple, Microsoft, Mozilla, and Netflix — and the still-image format was finalized in 2019. Chrome added support in 2020, Firefox in 2021, and Safari in 2022 (with fuller support in later versions). AVIF's pitch is simple: a decade of video-compression research applied to a single frame, delivering noticeably smaller files than WebP at the same perceived quality.
+
+## How Each Format Actually Works
+
+### JPEG: Lossy, Photographic, Everywhere
+
+JPEG compression works in stages. The image is converted from RGB into a brightness channel plus two color channels, and the color channels are often stored at lower resolution — a trick called chroma subsampling. The image is then divided into 8×8 pixel blocks, each block is transformed with the discrete cosine transform (DCT), and the resulting coefficients are quantized: small values, which represent fine detail your eye barely registers, are rounded away. Finally, entropy coding squeezes what remains. The quality setting you choose (usually 0–100) mainly controls how aggressive that quantization is. At quality 80–85, most photographs look essentially identical to the original while shrinking dramatically; below about 60, blocky artifacts and smeared colors become hard to ignore, especially around text and sharp edges.
+
+JPEG's limits are structural. It has no transparency, no animation, and only 8 bits per color channel. Re-saving a JPEG repeatedly degrades it further each time, because every save re-quantizes already-quantized data — a phenomenon sometimes called generation loss.
+
+### PNG: Lossless and Exact
+
+PNG takes the opposite approach: it stores every pixel exactly, using the DEFLATE algorithm (the same family as ZIP) with predictive filters that guess each pixel from its neighbors and store only the correction. For images with large flat areas — a logo with three colors, a screenshot of a settings page, a diagram — prediction works beautifully and files stay small. For a photograph, where neighboring pixels differ unpredictably, PNG can barely compress at all; a photo that is 300 KB as JPEG can easily be 3–6 MB as PNG. PNG supports full alpha transparency and 16-bit color depth, which is why it remains the safe choice for source graphics and anything that must be pixel-perfect.
+
+### WebP: Two Modes in One Format
+
+WebP comes in lossy and lossless flavors. Lossy WebP borrows VP8's intra-frame prediction: it predicts blocks of pixels from surrounding blocks, transforms and quantizes the residual, and entropy-codes the result. In Google's own comparisons, lossy WebP files were about 25–34% smaller than JPEGs of equivalent quality. Lossless WebP uses a different, LZ77-based method with color transforms, and typically beats PNG by roughly a quarter on the same images. Crucially, both modes support an alpha channel, and WebP also supports animation — making it a credible replacement for JPEG, PNG, and GIF alike. Its weaknesses: encoding is slower than JPEG (though fine for build-time processing), maximum dimensions are capped at 16,383 × 16,383 pixels, and support for wide color gamuts and HDR is limited compared with newer formats.
+
+### AVIF: Video Compression Applied to a Still
+
+AVIF stores an image as a single frame of AV1 video, inheriting AV1's large toolkit: bigger and more flexible block sizes, many more prediction modes, and sophisticated entropy coding. The practical result, seen consistently in independent benchmarks, is files often 20–30% smaller than WebP and around half the size of JPEG at comparable visual quality, with particularly graceful behavior at low bitrates where JPEG falls apart into blocks. AVIF also supports 10- and 12-bit color, HDR, wide gamut, transparency, and animation. The costs are real, though: encoding AVIF is computationally expensive — encoding a large photo can take seconds rather than milliseconds — and while decoding is supported in all current major browsers, older devices and some image editors still lag behind.
+
+<Callout title="The one-sentence version">
+JPEG for compatibility, PNG for exactness, WebP for the best balance today, AVIF for the smallest files when you can afford the encoding time.
+</Callout>
+
+## A Worked Example: One Photo, Four Files
+
+Consider a typical hero photograph, resized to 1600 × 900 pixels for a blog header. Encoded carefully, the same image might come out at roughly these sizes — illustrative figures, but representative of what most people see in practice:
+
+- PNG: about 2.8 MB (lossless; photographic detail defeats it)
+- JPEG at quality 82: about 310 KB
+- WebP at quality 80: about 215 KB
+- AVIF at a comparable quality setting: about 150 KB
+
+Now multiply by traffic. If that page gets 100,000 views, serving AVIF instead of JPEG saves roughly 16 GB of transfer for that one image — and your visitors on mobile connections feel the difference on every single load. The same logic applies in reverse to a logo: a simple 400 × 400 logo might be 18 KB as PNG, 9 KB as lossless WebP, and an ugly, haloed mess as JPEG at any size, because JPEG was never meant for flat color and sharp edges.
+
+## Serving Modern Formats With a Fallback
+
+You do not have to choose one format for everyone. The HTML picture element lets the browser pick the first format it understands, so you can offer AVIF, then WebP, then JPEG:
+
+```html
+<picture>
+  <source srcset="hero.avif" type="image/avif">
+  <source srcset="hero.webp" type="image/webp">
+  <img src="hero.jpg" alt="Mountain landscape at dawn" width="1600" height="900">
+</picture>
+```
+
+Pair this with responsive sizes (the `srcset` and `sizes` attributes) so a phone downloads a 600-pixel-wide image instead of the 1600-pixel desktop version. Format conversion is only half the win; delivering the right dimensions is the other half, and often the bigger one.
+
+## Step by Step: A Sensible Image Workflow
+
+1. **Start from the best source you have.** Keep originals untouched; never edit and re-save a JPEG as your master copy.
+2. **Resize to the largest size actually displayed** (times two if you want crispness on high-density screens). A 4000-pixel photo shown at 800 pixels is waste no format can fix.
+3. **Choose the format by content.** Photographs and rich gradients go to AVIF/WebP with JPEG fallback. Logos, icons, and screenshots go to lossless WebP or PNG — or better, SVG if the graphic is vector in nature.
+4. **Compress with a quality target, then eyeball the result.** Quality numbers are not comparable across formats or tools; your eyes are the final judge, especially around faces, text, and gradients.
+5. **Serve with fallbacks and cache headers**, and verify with your browser's network panel that visitors really receive the modern format.
+
+## Side-by-Side Comparison
+
+| Feature | JPEG | PNG | WebP | AVIF |
+| --- | --- | --- | --- | --- |
+| Compression | Lossy | Lossless | Lossy and lossless | Lossy and lossless |
+| Transparency | No | Yes | Yes | Yes |
+| Animation | No | No (APNG aside) | Yes | Yes |
+| Best for | Photos, maximum compatibility | Logos, screenshots, exact graphics | General web use | Smallest photo files, HDR |
+| Typical photo size | Baseline | 5–10× JPEG | ~25–35% smaller than JPEG | Often ~50% smaller than JPEG |
+| Encoding speed | Very fast | Fast | Moderate | Slow |
+| Browser support | Universal | Universal | All modern browsers | All current major browsers |
+| Color depth | 8-bit | Up to 16-bit | 8-bit | 8, 10, or 12-bit |
+
+## Pros and Cons
+
+**JPEG** — Pros: universal support, fast encoding, mature tooling everywhere. Cons: no transparency, visible artifacts at low quality, largest files of the lossy three.
+
+**PNG** — Pros: pixel-perfect, transparency, ideal for sharp graphics. Cons: enormous for photographs, no lossy option to trade quality for size.
+
+**WebP** — Pros: one format for photos, graphics, transparency, and animation; broadly supported; good compression. Cons: 8-bit color only, dimension cap, some older software still cannot open it.
+
+**AVIF** — Pros: smallest files, excellent low-bitrate quality, HDR and wide-gamut support. Cons: slow encoding, patchier support in editors and older devices, quality settings behave differently from what JPEG users expect.
+
+## Common Mistakes
+
+- **Uploading camera originals.** A 6 MB photo displayed at 800 pixels wide is the single most common performance bug on the web.
+- **Using PNG for photographs** because it "looks better," without checking the file size. It does look identical — at ten times the weight.
+- **Using JPEG for logos and text screenshots**, producing fuzzy halos that no quality setting fully removes.
+- **Comparing quality numbers across formats.** WebP quality 80 and JPEG quality 80 are different scales; compare file sizes at matched visual quality instead.
+- **Re-saving JPEGs repeatedly** during editing, stacking generation loss each time.
+- **Forgetting the fallback.** Serving AVIF alone still shuts out some older browsers and in-app web views; the picture element costs you three lines.
+
+## Limitations to Keep in Mind
+
+No format rescues a badly prepared image: wrong dimensions, excessive quality, or a blurry source stay wrong in every container. AVIF's slow encoding makes it awkward for user uploads processed in real time, where WebP or JPEG may be the pragmatic choice. Color management also varies — if your workflow depends on embedded ICC profiles and wide-gamut accuracy, test how each format and browser handles your files before committing. Finally, format support in the wider ecosystem (email clients, office software, older phones) trails the browser world, so JPEG and PNG remain the right choice for files people will download and open elsewhere.
+
+## Frequently Asked Questions
+
+### Is AVIF always better than WebP?
+
+For file size at a given quality, usually yes, especially for photographs. But AVIF encoding is much slower, and support outside modern browsers is thinner. Many sites serve AVIF first with WebP and JPEG fallbacks and get the best of all three.
+
+### Should I convert my existing JPEGs to WebP or AVIF?
+
+Yes, if they are served on the web — converting from the JPEG you have still saves meaningful bytes. Just avoid converting back and forth repeatedly, and keep the highest-quality originals you have for future re-encoding.
+
+### What quality setting should I use?
+
+As a starting point, JPEG around 80–85 and WebP around 75–85 suit most photographs; AVIF quality scales differ by encoder, so test visually. Screenshots and graphics should stay lossless. Always inspect a few representative images at 100% zoom before batch-processing thousands.
+
+### Can WebP or AVIF replace PNG for logos?
+
+Often, yes: lossless WebP is typically smaller than PNG and keeps transparency. But if the logo exists as a vector, SVG will usually be smaller still and scales perfectly. Keep PNG when maximum compatibility with non-browser software matters.
+
+### Does image format affect SEO?
+
+Indirectly, yes. Search engines use page-speed signals, and images are usually the largest contributor to load time. Smaller, correctly sized images improve metrics like Largest Contentful Paint, which feeds into ranking systems — another reason the format decision pays off.
+
+## Conclusion
+
+The format wars are effectively over, and the winner is "all of them, each where it belongs." JPEG remains the compatibility floor, PNG the lossless specialist, WebP the dependable modern default, and AVIF the efficiency champion for sites willing to spend encoding time. Resize first, compress thoughtfully, serve modern formats with fallbacks, and your pages will be lighter for every visitor — no redesign required.
+
+<ToolBox tools={[{ name: 'Image Compressor', href: 'https://meridianparagon.com/image-compressor', benefit: 'Shrink photos and graphics while keeping them looking sharp.' }, { name: 'Compress Image to KB', href: 'https://meridianparagon.com/compress-image-to-kb', benefit: 'Hit an exact file-size target for uploads with strict limits.' }, { name: 'JPG to WebP Converter', href: 'https://meridianparagon.com/jpg-to-webp', benefit: 'Convert JPEGs to WebP for noticeably smaller web images.' }, { name: 'WebP to JPG Converter', href: 'https://meridianparagon.com/webp-to-jpg', benefit: 'Turn WebP files back into universally compatible JPEGs.' }, { name: 'Image Resizer', href: 'https://meridianparagon.com/image-resizer', benefit: 'Resize images to the exact dimensions your layout needs.' }]} />

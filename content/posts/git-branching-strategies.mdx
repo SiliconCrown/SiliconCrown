@@ -1,0 +1,135 @@
+import { Callout } from '@/components/Callout';
+import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
+
+Every software team eventually argues about branches. How long should a feature branch live? Which branch gets deployed? Where do hotfixes go? The answers a team settles on — its branching strategy — quietly shape how fast it can ship, how painful merges feel, and how confident anyone is that the code in production actually works. Three strategies dominate the discussion: GitFlow, the elaborate model from 2010; GitHub Flow, its deliberately simpler rival; and trunk-based development, the minimalist approach favored by many high-performing engineering organizations. None is universally correct. This guide explains how each works, what each costs, and how to choose based on how your team actually releases software.
+
+<KeyTakeaways>
+- GitFlow suits versioned, scheduled releases (desktop apps, libraries, regulated products) but adds ceremony that slows continuous delivery.
+- GitHub Flow — short-lived branches off main, pull requests, deploy on merge — fits most web products with a single production version.
+- Trunk-based development pushes integration to the extreme: everyone merges to one trunk daily, protected by tests and feature flags.
+- The real enemy is the long-lived branch: the longer code lives apart, the more expensive and risky the eventual merge.
+- Choose based on your release model first; the branching strategy should follow from it, not the other way around.
+</KeyTakeaways>
+
+## Why Branching Strategy Matters
+
+Git makes branches nearly free to create, which tempts teams to create many and keep them long. The cost shows up later. Code on a branch is code that is not being tested against everyone else's latest work, and divergence compounds: a branch that lives for a month in an active codebase can require days of conflict resolution, and the merged result is effectively a brand-new, untested combination of two systems. Research on software delivery, including the long-running DORA studies, consistently associates short-lived branches and frequent integration with better delivery performance — fewer merge surprises, smaller changes, faster feedback.
+
+A branching strategy is really an agreement about three things: where new work starts, how it gets reviewed and integrated, and how code reaches users. The three models below answer those questions very differently.
+
+## GitFlow: The Structured Classic
+
+GitFlow was published by Vincent Driessen in 2010 and became, for a while, the default answer to "how should we use Git?" It defines two permanent branches. **main** (originally called master) holds production-ready code, with each merge tagged as a release. **develop** is the integration branch where finished features collect. Around those orbit three kinds of temporary branches: **feature** branches cut from develop, **release** branches cut from develop when a version is being stabilized, and **hotfix** branches cut from main to patch production urgently, then merged back into both main and develop.
+
+The model mirrors a world of scheduled, versioned releases: version 2.4 is being stabilized on a release branch while features for 2.5 continue landing on develop, and a critical bug in 2.3 gets a hotfix that must flow into everything. If that is genuinely your world — installed software, firmware, a library with supported versions, anything where multiple releases are alive simultaneously — GitFlow's structure earns its keep.
+
+The costs are equally real. Two permanent branches mean every change effectively merges twice. Release branches invite "just one more fix" drift. Feature branches tend to live long because merging to develop feels like a commitment, which manufactures exactly the merge pain the model was meant to organize. For a web application deployed continuously, GitFlow adds ceremony without buying anything: there is only ever one production version, so the distinction between main and develop collapses into pure overhead. Driessen himself later added a note to the original post suggesting that teams practicing continuous delivery should look at simpler models.
+
+## GitHub Flow: Simple and Deploy-Oriented
+
+GitHub Flow, described by GitHub in 2011, strips the model to essentials. There is one permanent branch, **main**, and it is always deployable. To work on anything, you create a short-lived branch from main with a descriptive name, commit, open a pull request early to invite discussion, get review and passing checks, then merge back to main and deploy. That is the whole model.
+
+Its strength is the tight feedback loop: because main is always releasable and branches live for hours or a few days, integration problems surface while they are still small. It maps naturally onto web services and SaaS products where deployment is cheap and there is a single production version. The pull request becomes the unit of collaboration — review, CI results, and discussion all attach to it.
+
+The trade-offs: GitHub Flow assumes you can deploy from main at any time, which demands decent automated tests and the discipline to keep main green. It offers no built-in answer for maintaining multiple released versions, and long-running features need to be broken into mergeable slices or hidden behind feature flags. Teams that skip the "always deployable" discipline end up with main as a dumping ground and releases that require archaeology.
+
+## Trunk-Based Development: Integration as a Habit
+
+Trunk-based development (TBD) predates Git — it comes from large-scale engineering organizations of the 2000s — and takes integration furthest. Developers commit to a single trunk (main) at least daily, either directly or through branches that live less than a day or two. Unfinished work is integrated anyway, kept invisible to users behind feature flags, or built in small, safe increments that do not change behavior until the final piece lands. Releases are cut from trunk when needed; if a release needs stabilization, a short-lived release branch receives only cherry-picked fixes.
+
+The payoff is that the codebase is always integrated: there is no merge event to dread because merging never really stops. Combined with strong automated testing and continuous integration, this is the model behind many famously fast-moving engineering orgs. The price is prerequisites. Without a trustworthy test suite, committing to trunk daily is reckless. Without feature flags or disciplined incremental design, half-finished features leak to users. And the cultural shift — small changes, constant integration, fixing the build immediately when it breaks — is the hardest part, not the Git mechanics.
+
+<Callout title="The pattern underneath all three">
+GitFlow optimizes for managing many versions, GitHub Flow for shipping one version continuously, and trunk-based development for integrating constantly. Pick the problem you actually have.
+</Callout>
+
+## A Worked Example: One Feature, Three Journeys
+
+Suppose your team is adding two-factor authentication, roughly a week of work, and a critical login bug is reported mid-week.
+
+Under **GitFlow**, the feature branch is cut from develop, worked on for the week, then merged back to develop. It ships whenever the next release branch is cut and stabilized — possibly weeks later. The login bug, if it affects production, gets a hotfix branch from main, merged to main with a version tag and back into develop. Correct, but note how many branches and merges a single feature and a single fix touched.
+
+Under **GitHub Flow**, two-factor auth is sliced into a few pull requests — database schema, enrollment flow, verification step — each branched from main, reviewed, merged, and deployed within a day or two, with the feature hidden until complete. The login bug is a small branch, a fast review, a merge, a deploy. Total ceremony: minimal.
+
+Under **trunk-based development**, the same slices land on trunk daily behind a feature flag, possibly without branches at all. The bug fix commits to trunk, CI verifies it, and it deploys with the next release — which might be within the hour. The difference from GitHub Flow is one of degree: integration is continuous rather than per-pull-request, and flags carry more of the safety burden.
+
+## Step by Step: Adopting a Simpler Flow
+
+1. **Audit your release reality.** Do you support multiple versions in the wild? Must releases be scheduled and stabilized for weeks? If not, you probably do not need GitFlow's machinery.
+2. **Make main trustworthy.** Before shortening branches, invest in CI that runs on every pull request and a test suite the team believes in. Branching reform without tests just moves the pain.
+3. **Cap branch lifetime.** Agree on a norm — for example, branches merge within two days — and slice work to fit. Track stale branches and delete merged ones automatically.
+4. **Add feature flags** if incomplete work needs to merge before it is user-visible. Keep flags temporary; remove them once the feature ships.
+5. **Automate the boring parts:** branch protection on main, required reviews, required status checks, and automatic deployment on merge where appropriate.
+6. **Write the workflow down** in a short document new joiners can read in five minutes. A strategy nobody can state is not a strategy.
+
+A minimal GitHub Flow day looks like this:
+
+```bash
+git switch main
+git pull
+git switch -c add-password-reset
+# ... make small, focused commits ...
+git push -u origin add-password-reset
+# open a pull request, get review, merge, deploy
+```
+
+## Side-by-Side Comparison
+
+| Aspect | GitFlow | GitHub Flow | Trunk-Based |
+| --- | --- | --- | --- |
+| Permanent branches | main + develop | main only | trunk (main) only |
+| Branch lifetime | Days to weeks | Hours to a few days | Under a day or two, if any |
+| Release style | Scheduled, versioned | Continuous from main | Continuous or cut from trunk |
+| Multiple versions supported | Yes, by design | Poorly | Via short-lived release branches |
+| Feature flags needed | Rarely | Sometimes | Usually |
+| Test/CI demands | Moderate | High | Very high |
+| Best fit | Installed software, libraries, regulated releases | Web apps and SaaS | Mature teams optimizing delivery speed |
+
+## Pros and Cons
+
+**GitFlow** — Pros: clear structure for versioned releases, parallel development and stabilization, well documented. Cons: heavy ceremony, long-lived branches, double merges, fights continuous delivery.
+
+**GitHub Flow** — Pros: simple to teach, fast feedback, pull-request-centric collaboration, always-deployable main. Cons: needs test discipline, weak story for multiple versions, big features must be sliced or flagged.
+
+**Trunk-based development** — Pros: no merge hell, always-integrated codebase, fastest feedback, scales to very large teams. Cons: demands excellent tests, CI, and feature-flag hygiene; cultural change is significant; direct-to-trunk commits scare teams used to gatekeeping.
+
+## Common Mistakes
+
+- **Adopting GitFlow by default** because it looks professional, then suffering its overhead on a continuously deployed web app.
+- **Letting branches live for weeks** under any model. Lifetime, not branch count, is what creates merge pain.
+- **A develop branch that is never releasable**, turning every release into a stabilization project.
+- **Feature flags that never die**, accumulating into a configuration maze nobody dares touch.
+- **Skipping CI on the theory that review will catch problems.** Review catches design issues; only automation reliably catches regressions.
+- **Renaming branches instead of fixing the workflow.** Calling develop "main" while keeping the same habits changes nothing.
+
+## Limitations of Each Model
+
+No branching strategy compensates for weak engineering fundamentals. GitFlow cannot make an untested codebase safe to release; it can only organize the risk. GitHub Flow assumes deployment is cheap and reversible — if releasing requires app-store review, hardware certification, or customer maintenance windows, its deploy-on-merge rhythm needs adaptation, often with release branches borrowed from the other models. Trunk-based development assumes fast, reliable CI; with a forty-minute flaky test suite, daily integration collapses under its own weight. Hybrid approaches are normal and healthy: many teams run GitHub Flow day to day and cut a release branch when a version needs hardening, which is trunk-based practice wearing a different badge.
+
+## Frequently Asked Questions
+
+### Which strategy should a small team start with?
+
+GitHub Flow, in most cases. It is the easiest to learn, works with the pull-request tooling every Git host provides, and its habits — short branches, review, deployable main — transfer to trunk-based development later if the team wants more speed.
+
+### Is GitFlow dead?
+
+No. It remains a reasonable fit for software with versioned, scheduled releases and multiple supported versions. It is simply overkill for the continuously deployed web applications that dominate new development, which is where its reputation suffered.
+
+### How long should a feature branch live?
+
+As short as possible — hours to a couple of days is a healthy norm for web teams. If a branch cannot merge within that window, the work usually needs slicing into smaller pieces or hiding behind a feature flag, rather than a longer-lived branch.
+
+### Do we still need code review with trunk-based development?
+
+Most teams keep review but make it fast: small changes, quick turnaround, sometimes pair programming as the review. The point of trunk-based development is frequent integration, not unreviewed code.
+
+### What about release branches and hotfixes in GitHub Flow?
+
+Cut a release branch from main when you need to stabilize a version, cherry-pick fixes onto it, and apply the same fixes to main so they are not lost. Hotfixes are just urgent branches from main — or from the release branch, if that is what production runs.
+
+## Conclusion
+
+Branching strategies are answers to a question about releases. If you ship versioned software on a schedule and support old versions, GitFlow's structure is a feature. If you deploy one web product continuously, GitHub Flow gives you nearly all the benefit with a fraction of the ceremony. If your tests, CI, and culture can support it, trunk-based development removes integration pain almost entirely. Whichever you choose, keep branches short, keep main releasable, and let the strategy serve the shipping — never the reverse.
+
+<ToolBox tools={[{ name: 'Gitignore Generator', href: 'https://meridianparagon.com/gitignore-generator', benefit: 'Create a clean .gitignore for any language or framework.' }, { name: 'Slug Generator', href: 'https://meridianparagon.com/slug-generator', benefit: 'Turn branch and feature names into tidy URL-safe slugs.' }, { name: 'UUID Generator', href: 'https://meridianparagon.com/uuid-generator', benefit: 'Generate unique IDs for records, tests, and fixtures.' }, { name: 'Unix Timestamp Converter', href: 'https://meridianparagon.com/unix-timestamp-converter', benefit: 'Convert between Unix timestamps and readable dates.' }, { name: 'Cron Expression Explainer', href: 'https://meridianparagon.com/cron-expression-explainer', benefit: 'Decode cron schedules for CI and deployment jobs.' }]} />

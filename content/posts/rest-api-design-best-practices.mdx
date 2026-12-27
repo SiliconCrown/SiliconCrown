@@ -1,0 +1,154 @@
+import { Callout } from '@/components/Callout';
+import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
+
+A well-designed REST API feels obvious in hindsight. You can guess the URL for a resource you have never seen, predict what a status code means before reading the body, and upgrade your client on your own schedule because the provider did not break you overnight. A poorly designed API, by contrast, leaks its database schema, returns success codes for failures, and forces every consumer into defensive guesswork. The difference rarely comes down to talent; it comes down to a handful of conventions applied consistently, plus the discipline to treat the API as a product with users rather than as a thin wrapper over internal code.
+
+This guide covers those conventions in practical depth: modeling resources, choosing HTTP methods and status codes correctly, handling errors, pagination, filtering, authentication, idempotency, and versioning. The examples use a simple bookstore domain, but the principles apply whether you are building a public platform API or an internal service boundary between two teams. REST was described by Roy Fielding in his doctoral dissertation in 2000, and while many APIs today are REST-inspired rather than strictly RESTful, the core ideas — resources, uniform interface, statelessness — remain the shared vocabulary of web development.
+
+<KeyTakeaways>
+
+- Model nouns, not verbs: URLs identify resources, and HTTP methods supply the action.
+- Use status codes precisely — clients, caches, and monitoring tools all depend on them.
+- Make errors machine-readable with a stable shape, a code, and a human-readable message.
+- Design for change from day one: additive changes are safe, breaking changes need a new version.
+- Pagination, idempotency, and consistent naming are not polish; they are what make an API usable at scale.
+
+</KeyTakeaways>
+
+## Background: What REST Actually Claims
+
+REST, short for Representational State Transfer, is an architectural style, not a protocol or a library. Its central idea is that a server exposes resources — things with identity, such as a book, an order, or a user account — and clients interact with them by exchanging representations, most commonly JSON documents, using a uniform interface. In practice that interface is HTTP: its methods, status codes, headers, and caching semantics.
+
+Two constraints matter most day to day. First, statelessness: each request must contain everything the server needs to understand it, rather than relying on server-side session memory between calls. Authentication tokens travel with every request; pagination state travels in the URL. Statelessness is what allows any server instance to handle any request, which in turn makes horizontal scaling and load balancing straightforward. Second, a uniform interface: the same methods mean the same things everywhere, so a client that understands HTTP already understands most of your API's behavior before reading your documentation.
+
+## Designing Resources and URLs
+
+Start by identifying the resources in your domain and naming them with plural nouns. A bookstore might expose books, authors, orders, and reviews. The collection lives at one URL, and an individual item lives beneath it:
+
+```text
+GET    /books            list books
+POST   /books            create a book
+GET    /books/42         fetch one book
+PATCH  /books/42         update part of a book
+DELETE /books/42         delete a book
+GET    /books/42/reviews reviews belonging to that book
+```
+
+Several conventions follow from this shape. Use lowercase, hyphenated words in paths, and keep them stable and readable. Avoid verbs in URLs — an endpoint named to get all books or delete a book duplicates what the method already says and multiplies the surface area clients must learn. Avoid exposing internal identifiers that carry meaning you may regret, such as sequential database keys that reveal how many orders you have processed; opaque identifiers, whether UUIDs or random strings, age better, though sequential integers remain acceptable for many internal APIs.
+
+Nesting should reflect genuine ownership and should rarely go more than two levels deep. A review belongs to a book, so nesting it under the book is natural. But if clients usually fetch reviews directly by their own identifier, a top-level reviews collection with a filter is friendlier. Deep nesting creates long, brittle URLs and awkward questions about which parent checks authorization. When in doubt, keep the hierarchy shallow and let query parameters express relationships.
+
+## Using HTTP Methods Correctly
+
+Methods carry semantics that infrastructure understands. GET is safe and idempotent: it must not change server state, and repeating it yields the same result, which is why browsers, proxies, and crawlers feel free to retry and cache it. PUT replaces a resource entirely and is idempotent — sending the same replacement twice leaves the same state. PATCH applies a partial update and is not guaranteed idempotent in general, although many implementations behave that way in practice. DELETE removes a resource and is idempotent in effect: the second deletion finds nothing to delete, and many APIs return a not-found response then, which clients should tolerate. POST is the flexible one: it creates subordinate resources and triggers processes, and it is neither safe nor idempotent, so a retried POST can create duplicates. Guard creation endpoints with an idempotency key — a unique client-supplied header value whose original result the server replays on retry instead of creating a duplicate.
+
+<Callout title="Safe and idempotent are different promises">
+Safe means the request does not change state, as with GET. Idempotent means repeating the request has the same effect as doing it once, as with PUT and DELETE. Confusing the two leads to endpoints that mutate on GET — a classic source of accidental deletions by prefetchers and crawlers.
+</Callout>
+
+## Status Codes That Tell the Truth
+
+Status codes are the API's first sentence in every response, and clients branch on them. Using them precisely is not pedantry; it is what allows generic tooling — retry logic, caches, monitoring, client libraries — to behave correctly without knowing your domain.
+
+For success, 200 OK suits reads and updates that return a body. 201 Created should accompany resource creation, ideally with a Location header pointing at the new resource. 204 No Content fits deletions and updates with nothing to return. 202 Accepted signals that work has been queued for asynchronous processing, which pairs well with a status resource the client can poll.
+
+For client errors, distinguish the cases. 400 Bad Request means the request itself is malformed or fails validation. 401 Unauthorized — despite its name — means authentication is missing or invalid, while 403 Forbidden means the client is authenticated but not allowed to do this. 404 Not Found covers missing resources, and is sometimes used deliberately instead of 403 to avoid confirming that a resource exists. 409 Conflict fits state collisions, such as creating a resource that already exists or editing a stale version. 422 Unprocessable Content is widely used for semantically invalid input that was syntactically fine, though teams should pick one convention between 400 and 422 and document it. 429 Too Many Requests, ideally with a Retry-After header, communicates rate limiting.
+
+## Error Responses Clients Can Program Against
+
+A good error body is stable, structured, and boring. It should include a machine-readable code that will not change when the message wording does, a human-readable message safe to show or log, and, for validation failures, per-field detail. A representative shape:
+
+```json
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "The request contains invalid fields.",
+    "details": [
+      { "field": "price", "issue": "must be greater than zero" },
+      { "field": "title", "issue": "is required" }
+    ],
+    "request_id": "req_8f3ka91"
+  }
+}
+```
+
+## A Worked Example, End to End
+
+Suppose a client creates a book, then lists books with filtering and pagination. The creation request carries a JSON body and an idempotency key; the server validates, creates the resource, and responds with 201, a Location header, and the created representation including server-assigned fields such as the identifier and timestamps. The client then requests the collection with query parameters for a category filter, a sort order, and a page size. The response contains the items plus pagination metadata: how to fetch the next page, and optionally a total count. Prefer cursor-based pagination for large or changing collections, since offsets drift when rows are inserted or deleted and slow down as they grow; always cap page size and never return an unbounded collection.
+
+```text
+POST /books
+Idempotency-Key: 7f1c2a90-3b4d-4e2f-9a10-55c1d2e3f4a5
+Content-Type: application/json
+
+{
+  "title": "The Design of Everyday Things",
+  "author_id": "auth_1024",
+  "price_cents": 1899,
+  "currency": "USD"
+}
+```
+
+## Authentication, Authorization, and Caching
+
+Most APIs authenticate with bearer tokens, typically OAuth 2.0 access tokens for delegated access or API keys for simpler server-to-server cases. Tokens travel in the Authorization header over HTTPS, never in query strings, where they leak into logs and browser history. Authorization is a separate question from authentication: knowing who the caller is does not settle whether they may touch this particular book, order, or account. Check permissions on every request against the specific resource, a discipline whose absence produces the well-known class of broken object-level authorization flaws, where changing an identifier in the URL exposes someone else's data.
+
+## Comparing Common Design Choices
+
+| Decision | Option A | Option B | Guidance |
+| --- | --- | --- | --- |
+| Pagination | Offset and limit | Cursor-based | Cursors for large or changing collections; offsets for small, stable lists |
+| Updates | PUT full replacement | PATCH partial update | PATCH for most client edits; PUT when the client owns the whole representation |
+| Versioning | Version in URL path | Version in header | URL versions are explicit and easy to route; headers keep URLs clean but are easier to forget |
+| Identifiers | Sequential integers | Opaque strings or UUIDs | Opaque identifiers leak less information and merge across systems more safely |
+| Errors | Bare message string | Structured code plus details | Structured errors let clients react programmatically |
+
+## Versioning and Evolution
+
+Every API changes; the only question is whether clients break when it does. Additive changes — new optional fields in responses, new endpoints, new optional parameters — are generally safe, provided clients are written to ignore unknown fields, which your documentation should encourage. Removing or renaming fields, changing types, tightening validation, or altering status codes for existing cases are breaking changes.
+
+When a breaking change is unavoidable, version explicitly — a version prefix in the URL path is the most visible and easiest to route — announce deprecations well in advance, and keep old versions running for a stated window.
+
+<Callout title="Design the second version before you need it">
+You cannot predict every future requirement, but you can decide today how change will be communicated: what counts as breaking, how versions are named, and how long old versions live. Deciding under pressure, mid-incident, produces the worst outcomes.
+</Callout>
+
+## Pros and Cons of REST
+
+REST's strengths are ubiquity and leverage. Every language has HTTP clients, every proxy and cache understands its semantics, debugging tools are everywhere, and new team members arrive already knowing the broad shape. Resource-oriented design also maps well onto the CRUD-heavy reality of most business software.
+
+## Common Mistakes
+
+The recurring mistakes are worth listing plainly. Verbs in URLs and actions tunneled through POST for everything. Returning 200 for errors, or 500 for validation failures that are really the client's fault. Inconsistent naming — mixing singular and plural, camelCase and snake_case — across endpoints. Unbounded list endpoints that work in testing and fall over in production. Accepting and echoing whatever fields the client sends, including ones that should be server-controlled. Forgetting idempotency on creation endpoints, then debugging duplicate orders. Leaking internal errors, sequential identifiers, or other users' data through missing authorization checks. And launching without documentation, examples, or a changelog, which guarantees that every consumer integrates by trial and error and then depends on accidental behavior you can never change.
+
+## Limitations
+
+REST is a style for request-response interaction over HTTP; it is not a complete distributed-systems strategy. It says little about long-running workflows, which need job resources and status polling or callbacks; little about event notification, where webhooks need signing, retries, and replay protection; and nothing about data modeling inside your services. An API can be impeccably RESTful and still be slow, insecure, or built around the wrong resources. Treat these guidelines as a strong default, measure real client behavior, and let evidence override dogma where the two conflict.
+
+## Frequently Asked Questions
+
+### Should I use PATCH or PUT for updates?
+
+Use PATCH when clients update a subset of fields, which is the common case, and define clearly how null values and omitted fields are interpreted. Use PUT when the client genuinely replaces the whole resource and you want idempotency guarantees. Supporting both is reasonable if the semantics are documented.
+
+### How should I name fields in JSON responses?
+
+Pick one casing convention, commonly snake_case or camelCase, and apply it everywhere. Choose names that describe meaning rather than storage, include units in names where ambiguity is possible, such as price_cents or duration_seconds, and avoid abbreviations that only your team understands.
+
+### What belongs in the URL path versus the query string?
+
+Path segments identify resources and hierarchy; query parameters modify how a collection is viewed — filtering, sorting, pagination, and search. If removing the parameter still identifies the same resource, it almost certainly belongs in the query string.
+
+### How do I handle long-running operations?
+
+Accept the request with 202 Accepted, create a job or status resource, and let the client poll it or receive a webhook when work completes. Include progress or state information, an expiry for results, and a clear representation of failure so clients are not left guessing.
+
+### When is an API not RESTful enough to matter?
+
+If clients consistently need to assemble screens from many resources, if payloads are mostly unused fields, or if the interaction is fundamentally streaming or bidirectional, another style may serve better. The goal is a usable interface, not a label.
+
+## Conclusion
+
+Good REST design is mostly the disciplined application of a few ideas: resources named as nouns, methods and status codes used truthfully, structured errors, safe evolution through additive change and explicit versioning, and attention to the operational details — pagination, idempotency, authorization, caching — that determine whether an API survives contact with real clients and real networks. Build those habits into templates, linters, and code review, and consistency stops depending on individual memory. Your future consumers, including your future self, will thank you.
+
+<ToolBox tools={[{ name: 'API Tester', href: 'https://meridianparagon.com/api-tester', benefit: 'Send requests to your endpoints and inspect status codes and responses live.' }, { name: 'JSON to TypeScript', href: 'https://meridianparagon.com/json-to-typescript', benefit: 'Turn example API responses into typed interfaces for your client code.' }, { name: 'cURL to Code Converter', href: 'https://meridianparagon.com/curl-to-code-converter', benefit: 'Convert a working cURL command into fetch, Python, or other client code.' }, { name: 'HTTP Status Code Reference', href: 'https://meridianparagon.com/http-status-code-reference', benefit: 'Check the exact meaning of any status code before you ship it.' }, { name: 'Webhook Tester', href: 'https://meridianparagon.com/webhook-tester', benefit: 'Receive and inspect webhook payloads while building event callbacks.' }]} />

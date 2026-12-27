@@ -1,0 +1,118 @@
+import { Callout } from '@/components/Callout';
+import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
+
+Before your browser can load a single image, stylesheet, or line of text, it must answer a deceptively simple question: where is this website? Humans remember names like example.org; computers route traffic to numeric IP addresses such as 93.184.216.34 or its IPv6 equivalent. The Domain Name System, or DNS, is the distributed directory that translates between the two. It is one of the oldest and most critical systems on the internet — designed in the early 1980s, running billions of queries every day, and so reliable that we notice it only when it breaks, at which point, as engineers like to joke, it is always DNS. This article follows a lookup from the moment you press Enter to the moment an answer returns, explains the record types that make email and the modern web work, and shows how caching, encryption, and anycast keep the whole system fast and resilient.
+
+<KeyTakeaways items={['DNS is a hierarchical, distributed database: root servers point to top-level domain servers, which point to the authoritative servers for each domain.', 'Your device usually asks a recursive resolver, which does the legwork of chasing referrals and caches answers for a time set by each record\'s TTL.', 'Record types matter beyond addresses — MX routes email, TXT carries verification and anti-spoofing data, and CNAME creates aliases.', 'Classic DNS is unencrypted, so modern deployments add DNS over HTTPS or TLS to protect privacy and integrity on the wire.', 'Caching is why DNS is fast and why changes take time to propagate: resolvers honor TTLs, not your urgency.']} />
+
+## Background: From a Single File to a Global Directory
+
+In the ARPANET era, every host on the network was listed in a single text file called HOSTS.TXT, maintained centrally and copied to each machine. That worked for hundreds of hosts; it collapsed as the network grew into the thousands, with names colliding and updates racing each other. In 1983, Paul Mockapetris designed DNS to replace it, publishing the core specifications as RFCs 882 and 883, later refined by RFCs 1034 and 1035, which still define the system today. His key insight was distribution: instead of one master list, authority would be delegated down a tree of names, so the organization that owns a domain controls its own records, and no single server needs to know everything.
+
+The scale is staggering: .com alone holds well over 150 million domains, and large public resolvers each handle on the order of a trillion queries a day — yet lookups typically finish in tens of milliseconds thanks to caching. DNS also carries mail routing, service discovery, and security policies, not just addresses.
+
+## The Hierarchy: Root, TLD, and Authoritative Servers
+
+A domain name is read from right to left as a path down a tree. In www.example.org, the rightmost label, com, is the top-level domain (TLD); example is a domain registered under it; www is a subdomain. At the very top sits the root zone, served by 13 logical root server identities, labeled A through M. That number is historical — it fit the size limits of early DNS packets — and each identity is actually hundreds of physical servers worldwide, all answering to the same address through anycast routing, which sends your query to a nearby instance.
+
+Root servers do not know where example.org lives; they refer you to the .com servers, which refer you to example.org's authoritative servers, which hold the actual records. Each level only knows about the level below — that is what lets the system scale.
+
+## Step by Step: What Happens When You Visit a Site
+
+Your device almost never walks that hierarchy itself. It asks a recursive resolver — typically run by your internet provider, your company, or a public service you chose — and the resolver does the chasing. Here is the full journey for a first visit to www.example.org:
+
+1. Your browser checks its own cache, then the operating system's cache and local hosts file. On a first visit, all miss.
+2. The operating system sends a query to the configured recursive resolver, usually over UDP port 53, asking for the A record (IPv4 address) and often the AAAA record (IPv6 address) of www.example.org.
+3. The resolver, finding nothing cached, asks a root server. The root replies with a referral to the .com TLD servers.
+4. The resolver asks a .com server, which refers it to example.org's authoritative name servers.
+5. The resolver asks an authoritative server, which returns the actual answer: an IP address and a time-to-live (TTL) value, say 3,600 seconds.
+6. The resolver caches the answer for the TTL duration and returns it to your device, which caches it too. Your browser then opens a connection to that IP address, and the web request itself begins.
+
+On your next visit within the hour, steps 3 through 5 disappear entirely: the resolver, or your own device, answers from cache in a millisecond or less. This is why the first load of a site can feel slower than reloads, and why DNS performance is mostly a story about caching.
+
+You can watch this yourself from a terminal. The dig tool, available on macOS and Linux, shows the answer and its remaining TTL:
+
+```bash
+dig www.example.org
+
+;; ANSWER SECTION:
+www.example.org.    3600    IN    A    93.184.216.34
+```
+
+Adding the +trace flag makes dig walk the hierarchy itself, printing each referral from root to authoritative server — an excellent way to see the system think.
+
+<Callout title="Why 13 root servers is not a bottleneck">
+The 13 root identities are replicated at well over a thousand physical locations worldwide using anycast, so your query reaches a nearby copy. Root answers are also cached aggressively by resolvers, meaning most lookups never touch a root server at all. The root system has proven remarkably resilient, absorbing major attacks without global outages.
+</Callout>
+
+## The Records That Run the Internet
+
+An A record maps a name to an IPv4 address; AAAA does the same for IPv6. But a domain's zone contains much more. A CNAME record makes one name an alias of another, common for pointing a subdomain at a hosting provider. MX records tell sending mail servers where to deliver email for the domain, with priority numbers for ordering. TXT records hold arbitrary text and have become the workhorse of verification: site owners prove domain control to search engines and certificate authorities with TXT values, and email authentication standards — SPF, DKIM, and DMARC — publish their policies there so receivers can detect forged mail. NS records name the authoritative servers themselves, and the SOA record at the top of each zone carries administrative settings, including how long negative answers may be cached.
+
+Newer types keep appearing: SVCB and HTTPS records advertise connection parameters for faster first connections, and CAA records restrict which certificate authorities may issue certificates for a domain. DNS has quietly become a policy distribution system, not just an address book.
+
+## Caching, TTLs, and the Myth of Propagation
+
+Every record carries a TTL, measured in seconds, telling caches how long they may reuse it. A TTL of 86,400 means a day; many services use 300 seconds or less for records they may need to change quickly, trading more queries for agility. When you update a record — moving a website to a new server, say — nothing is pushed out to the world. Resolvers simply keep serving the old cached answer until its TTL expires, then fetch the new one. What people call "DNS propagation" is really cache expiration happening at different times in different places, which is why a change can appear instantly for you and take hours for someone whose resolver cached the record just before you edited it. Planning a migration? Lower the TTL a day or two in advance, make the change, then raise it again.
+
+Caching has a security edge: in cache poisoning, an attacker tricks a resolver into storing a forged answer. Randomized ports and transaction IDs help, and DNSSEC adds cryptographic signatures so resolvers can verify records genuinely came from the domain owner.
+
+## Privacy: Encrypting the Lookup
+
+Classic DNS travels in cleartext, which means your provider, and anyone else on the path, can see every domain you look up — a detailed map of your browsing even when the websites themselves use HTTPS. Two standards fix this. DNS over TLS (DoT) wraps queries in TLS on a dedicated port, 853. DNS over HTTPS (DoH) carries them inside ordinary HTTPS traffic on port 443, making them hard to distinguish from web traffic. Browsers and operating systems increasingly enable one or the other by default with well-known providers. Encryption protects the query in transit; the resolver you choose can still see it, so the choice of resolver becomes a trust decision rather than a default you never think about.
+
+## DNS Options Compared
+
+| Approach | Encryption | Who sees your queries | Typical benefit | Typical drawback |
+| --- | --- | --- | --- | --- |
+| Provider resolver, classic DNS | None | Your ISP and network observers | Zero setup, often fastest nearby | No privacy; sometimes filtered or redirected |
+| Public resolver, classic DNS | None | The public provider | Reliability, security filtering options | Still cleartext on the wire |
+| DNS over HTTPS (DoH) | Yes, inside HTTPS | The chosen DoH provider | Privacy on hostile networks, hard to block | Can bypass enterprise filtering policies |
+| DNS over TLS (DoT) | Yes, dedicated port | The chosen DoT provider | Clean design, easy to manage centrally | Port 853 is easy for networks to block |
+| Self-hosted resolver | Optional | You | Full control and local caching | You maintain it; upstream queries still visible |
+
+## Pros and Cons
+
+Delegation scales to hundreds of millions of domains without central coordination, caching makes the system fast and resilient to individual server failures, and operation is spread across diverse organizations, so no single actor controls it.
+
+The original protocol had no encryption and weak authentication, and retrofitting both has taken years. Attackers abuse DNS with look-alike domains, data-smuggling tunnels, and reflection floods. And because everything depends on it, a bad record change can take a site and its email offline at once.
+
+## Common Mistakes
+
+A classic mistake is setting a long TTL and then expecting an emergency change to take effect immediately; caches will honor the old TTL no matter how urgent the fix. Another is forgetting that subdomains need their own records: creating example.org does not automatically create www.example.org unless a wildcard record exists. People also break email by editing MX records without understanding priorities, or by deleting the TXT records that SPF and DKIM depend on, causing legitimate mail to land in spam. On the client side, a common error is assuming a site is down when only your resolver's cached answer is stale — testing with a public resolver or a lookup tool quickly separates a local caching issue from a real outage.
+
+<Callout title="Debugging tip: ask two resolvers">
+When a domain behaves strangely, query both your default resolver and a public one, and compare. If they disagree, you are looking at caching or filtering, not a broken website. Checking the authoritative servers directly tells you what the domain owner is actually publishing.
+</Callout>
+
+## Limitations Worth Knowing
+
+DNS answers are hints, not guarantees: an address can change, a server can be down, and load balancers deliberately return different answers to different users based on geography and health. The system offers no built-in way to know whether the server you reached is the legitimate one — that assurance comes from TLS certificates, which is why HTTPS matters even when DNS is correct. Finally, the governance of the root and TLDs is a matter of policy as much as technology; the technical system works because registries, registrars, and operators coordinate through bodies such as ICANN and the IETF.
+
+## Frequently Asked Questions
+
+### How long does a DNS change really take?
+
+It takes as long as the old record's TTL, at most, for caches that already hold it — plus a little slack for resolvers that bend the rules. If the TTL was 300 seconds, expect minutes; if it was a day, expect up to a day for the last stragglers. New visitors with empty caches see the change almost immediately.
+
+### What is the difference between a registrar and a DNS host?
+
+The registrar is where you buy and renew the domain name; the DNS host runs the authoritative servers that answer queries for it. They are often the same company, but you can register in one place and delegate DNS to another by changing the NS records.
+
+### Is it safe to use a public DNS resolver?
+
+Generally yes, and large public resolvers often offer better speed, reliability, and security filtering than a default provider resolver. The trade-off is trust: that provider sees your queries, so read its privacy policy and prefer encrypted transports such as DoH or DoT.
+
+### Why does my site work for others but not for me?
+
+Usually your resolver or device cached an old answer, or your network filters the domain. Flushing your local cache, switching resolvers, or checking the record with an online lookup tool will confirm whether the problem is local.
+
+### What happens if DNS goes down entirely?
+
+Cached answers keep working until their TTLs expire, then names stop resolving and the internet effectively breaks even though the servers themselves are fine. In practice, anycast replication and caching make a total outage extraordinarily unlikely; regional and provider-level incidents are the realistic risk.
+
+## Conclusion
+
+DNS endures because its core idea — delegate authority down a tree, cache aggressively, and keep each answer small — scales from a research network to the entire planet without redesign. Every website visit, email delivery, and API call begins with this quiet negotiation between your device, a resolver, and a chain of servers that each know one small piece of the map. Understanding it pays off constantly: migrations stop being mysterious, outages become diagnosable, and privacy choices become deliberate. The next time a page fails to load, you will know where to look first — and the free tools below will help you inspect records, addresses, and certificates in seconds.
+
+<ToolBox tools={[{ name: 'DNS Lookup', href: 'https://meridianparagon.com/dns-lookup', benefit: 'Check A, MX, TXT, and other DNS records for any domain instantly.' }, { name: 'IP Lookup', href: 'https://meridianparagon.com/ip-lookup', benefit: 'Find the location, provider, and details behind any IP address.' }, { name: 'SSL Checker', href: 'https://meridianparagon.com/ssl-checker', benefit: 'Verify a site\'s TLS certificate, issuer, and expiry date in one click.' }, { name: 'What Is My IP', href: 'https://meridianparagon.com/what-is-my-ip', benefit: 'See the public IP address your connection is using right now.' }, { name: 'Domain Age Checker', href: 'https://meridianparagon.com/domain-age-checker', benefit: 'Look up how old a domain is and when it was first registered.' }]} />

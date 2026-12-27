@@ -1,0 +1,115 @@
+import { Callout } from '@/components/Callout';
+import { KeyTakeaways, ToolBox } from '@/components/PostExtras';
+
+Every time a chatbot finishes your sentence, drafts an email, or explains a bug in your code, it is doing something deceptively simple at its core: predicting what piece of text should come next. A large language model, or LLM, is a neural network trained on enormous amounts of text to estimate the probability of the next token given everything that came before it. That single, narrow objective — repeated billions of times during training and then applied one token at a time during use — turns out to produce systems that can summarize, translate, reason step by step, and write working software. This article opens the black box. We will follow text as it is chopped into tokens, converted into numbers, passed through layers of attention that let words look at one another, and finally turned back into a probability distribution over possible next tokens. Along the way we will look at the actual mathematics, with concrete numbers, and at what the model can and cannot do.
+
+<KeyTakeaways items={['An LLM predicts the next token, not the next word — tokens are sub-word chunks produced by a tokenizer such as byte-pair encoding.', 'Attention lets every token weigh how relevant every earlier token is, using query, key, and value vectors learned during training.', 'Training adjusts billions of parameters so the model assigns high probability to the text humans actually wrote; inference then samples from those probabilities one token at a time.', 'Scale matters: more parameters, more data, and more compute predictably improve performance, which is why modern models are trained on trillions of tokens.', 'Because the objective is plausible continuation rather than truth, LLMs can hallucinate — fluent text is not the same as verified fact.']} />
+
+## Background: From Counting Words to Neural Networks
+
+Predicting text is an old idea. In the 1940s and 1950s, Claude Shannon treated English as a statistical process and asked how predictable it is. For decades, practical language models were n-gram models: they counted how often short sequences of words appeared in a corpus and used those counts to guess what followed. An n-gram model that looks at the previous four words can produce vaguely English-sounding output, but it has no memory beyond that tiny window and no notion that "cat" and "kitten" are related. If a sequence never appeared in training, the model had nothing to say about it.
+
+Neural networks changed the picture by representing words as dense vectors — lists of numbers, called embeddings, in which similar words end up near one another. Early neural language models in the 2000s and recurrent networks such as LSTMs in the 2010s could carry information across longer spans, but they processed text strictly left to right, one step at a time, which made training slow and long-range dependencies hard to learn. The turning point came in 2017, when researchers at Google published "Attention Is All You Need," introducing the Transformer architecture. Instead of processing tokens sequentially, a Transformer processes them in parallel and uses attention to decide, for each token, which other tokens matter. Nearly every modern LLM — the GPT family, Claude, Gemini, Llama, and others — is a descendant of that design.
+
+Scale then did the rest. GPT-2 (2019) had about 1.5 billion parameters; GPT-3 (2020) had 175 billion, trained on roughly 300 billion tokens. Performance improves predictably with parameters, data, and compute — the scaling laws — turning model building into an engineering discipline.
+
+## Step One: Tokenization — Text Becomes Numbers
+
+A neural network cannot read letters; it multiplies numbers. The first step is therefore tokenization: splitting text into units called tokens and mapping each token to an integer ID from a fixed vocabulary. Modern tokenizers, most commonly based on byte-pair encoding (BPE), start with individual characters or bytes and repeatedly merge the most frequent adjacent pairs. Common words become single tokens, while rare words are split into familiar pieces. The word "unbelievable," for example, might become three tokens: "un," "believ," and "able." A frequent word like "the" is one token, including its leading space.
+
+Vocabulary sizes vary: GPT-3 used about 50,000 tokens, while many newer models use vocabularies in the range of 100,000 to 200,000 tokens, which represent text more efficiently, especially for code and non-English languages. A useful rule of thumb for English is that one token is roughly three-quarters of a word, or about four characters. So a 1,000-word essay is around 1,300 tokens. This matters practically: context windows, pricing, and speed limits are all measured in tokens, not words.
+
+Each token ID is then converted into an embedding — a vector of numbers, often several thousand dimensions long in a large model. During training, these vectors are adjusted so that tokens used in similar contexts acquire similar vectors. Positional information (in modern models, rotary embeddings, or RoPE) tells the model the order of tokens.
+
+## Step Two: Attention — Tokens Look at Each Other
+
+The heart of the Transformer is self-attention. For each token, the model computes three vectors from its embedding: a query, a key, and a value. You can think of the query as "what am I looking for?", the key as "what do I offer?", and the value as "what information do I pass along if selected?" To decide how much token A should pay attention to token B, the model takes the dot product of A's query with B's key. A large dot product means a good match. Those scores are scaled, passed through a softmax function so they become positive weights that sum to one, and then used to blend the value vectors of all tokens into a single updated representation for token A.
+
+Consider: "The animal didn't cross the street because it was too tired." Processing "it," attention weights "animal" heavily; change the ending to "too wide" and the weights shift to "street." The query and key projections learn such relationships from data — nothing is hard-coded.
+
+Real models run many attention operations in parallel, called heads — GPT-3 used 96 heads in each of its 96 layers — each tracking different relationships, from grammar to matching brackets in code. After attention, a feed-forward network processes each token independently, and much of the model's stored knowledge appears to live there. Stack dozens of such layers, and the final vector for the last token becomes a rich summary of the context, tuned for predicting what comes next.
+
+<Callout title="Why attention scales quadratically">
+Attention compares every token with every other token, so doubling the context length roughly quadruples the attention computation. A context of 8,000 tokens involves about 64 million pairwise comparisons per head per layer; 128,000 tokens means more than 16 billion. That quadratic growth is why long-context models need clever engineering — sparse attention, sliding windows, and memory-efficient kernels — rather than brute force alone.
+</Callout>
+
+## Step Three: From Vectors to Probabilities
+
+At the top of the network, the final vector is multiplied by an output matrix to produce one score, called a logit, for every token in the vocabulary. If the vocabulary has 100,000 tokens, the model produces 100,000 logits. A softmax converts them into probabilities that sum to one. For the prompt "The capital of France is," a well-trained model might assign something like 92 percent probability to " Paris," a few percent to " the," and tiny fractions to everything else. Training is the process of making those probabilities match reality: the model reads a huge corpus, predicts each token from the ones before it, measures its error with a loss function called cross-entropy, and nudges every parameter slightly in the direction that would have reduced the error. Repeat that over trillions of tokens on thousands of GPUs, and the probabilities sharpen into something that looks remarkably like understanding.
+
+Generation, or inference, runs the same machinery in a loop. The model predicts a distribution, one token is chosen, that token is appended to the context, and the process repeats. How the token is chosen matters. Greedy decoding always picks the most probable token, which is safe but can become repetitive. Sampling picks randomly in proportion to probability, controlled by a temperature setting: low temperature makes output more deterministic, high temperature makes it more varied and more error-prone. Many systems also use nucleus sampling, which restricts choices to the smallest set of tokens whose cumulative probability reaches a threshold such as 0.9, cutting off the long tail of unlikely tokens.
+
+## A Tiny Model in Code
+
+The core loop fits in a few lines of pseudocode. Real systems add batching, caching, and hardware optimizations, but the logic is the same:
+
+```python
+tokens = tokenize(prompt)          # text -> list of token IDs
+while not finished(tokens):
+    logits = transformer(tokens)   # one score per vocabulary token
+    probs = softmax(logits / temperature)
+    next_token = sample(probs)     # choose the next token
+    tokens.append(next_token)      # feed it back in and repeat
+text = detokenize(tokens)
+```
+
+One key optimization is the key-value cache: earlier tokens' key and value vectors are stored and reused, which is why the first token of a reply takes longer than the rest.
+
+## Pre-Training, Fine-Tuning, and Alignment
+
+A raw pre-trained model is a text completer, not an assistant. Ask it a question and it might continue with more questions, because that is what the training data did. Two further stages turn it into a product: supervised fine-tuning on curated instruction examples, then alignment methods such as RLHF or direct preference optimization, which steer responses toward what humans prefer. These stages use far less data than pre-training but strongly shape behavior.
+
+## Comparing Approaches to Language Modeling
+
+| Approach | Memory of context | Training style | Typical strength | Typical weakness |
+| --- | --- | --- | --- | --- |
+| N-gram model | Previous few words | Counting frequencies | Simple, fast, interpretable | No generalization to unseen phrases |
+| Recurrent network (LSTM) | Compressed hidden state | Sequential, step by step | Handles variable-length text | Slow to train, forgets long-range detail |
+| Transformer LLM | Full context via attention | Parallel across tokens | Long-range reasoning, scales well | Expensive; attention cost grows quadratically |
+| Retrieval-augmented LLM | Context plus searched documents | Pre-trained, then grounded at query time | Fresher, citable facts | Quality depends on the retrieval system |
+
+## Pros and Cons
+
+The strengths follow from the design. Training is self-supervised — the text provides its own labels — so models learn from vast corpora without annotation, then generalize to tasks they were never explicitly trained on, from translation to code completion.
+
+The weaknesses follow too. The model optimizes for plausible text, not verified truth, so it can hallucinate. Its knowledge is frozen at training time without tools or retrieval, it has no persistent memory by default, and large models are expensive to run.
+
+## Common Mistakes
+
+A frequent mistake is treating the model like a database that looks facts up. It does not retrieve; it regenerates, which is why asking the same question twice can yield different answers and why citations it produces must always be checked. Another is assuming a bigger context window means perfect recall: models often pay less attention to material buried in the middle of a very long prompt, a phenomenon researchers call "lost in the middle." A third is confusing fluency with reasoning — a confident, well-structured answer can still contain a wrong step, especially in arithmetic, where tokenization splits numbers in ways that make digit-by-digit calculation awkward.
+
+## Limitations Worth Knowing
+
+LLMs inherit biases from their training data, which alignment reduces but does not eliminate. They struggle with exact, long chains of computation unless allowed to work step by step or call tools, and small phrasing changes can shift behavior noticeably, so rigorous evaluation matters before high-stakes deployment.
+
+<Callout title="A useful mental model">
+Think of an LLM as an extraordinarily well-read improviser rather than an oracle. It has absorbed the patterns of human writing deeply enough to continue almost any text in a convincing way. Your job as the user is to supply the grounding — clear instructions, source material, and verification — that the prediction objective alone cannot provide.
+</Callout>
+
+## Frequently Asked Questions
+
+### Does an LLM understand language, or is it just predicting?
+
+It is predicting, but prediction at this scale forces the model to build internal representations that capture grammar, facts, and some reasoning patterns, because those are needed to predict well. Whether that counts as "understanding" is a genuine philosophical debate; practically, what matters is measuring what the model can reliably do.
+
+### Why do LLMs sometimes make up facts?
+
+Because the training objective rewards plausible continuation, and a plausible-sounding but false statement can score higher than an awkward true one, especially for obscure topics the model saw rarely. Retrieval, tool use, and asking the model to show its sources all reduce, but do not eliminate, this risk.
+
+### What is a parameter, exactly?
+
+A parameter is a single learned number inside the network — one weight in one of its many matrices. A 175-billion-parameter model stores 175 billion such numbers. At two bytes each, that alone is about 350 gigabytes, which is why large models need many GPUs or aggressive compression to run.
+
+### Why does the same prompt give different answers?
+
+Because generation usually samples randomly from the probability distribution rather than always taking the top token. Lowering the temperature makes answers more consistent; setting it to zero makes decoding greedy and nearly deterministic.
+
+### How much text are modern models trained on?
+
+Frontier models are now trained on data measured in the tens of trillions of tokens, drawn from web text, books, code, and other sources, then filtered and deduplicated. For comparison, reading 10 trillion tokens at a fast human pace would take well over a hundred thousand years.
+
+## Conclusion
+
+Strip away the mystique and a large language model is three ideas stacked together: tokenization turns text into numbers, attention lets those numbers exchange information in context, and training tunes billions of parameters so the next-token probabilities match the patterns of human writing. Everything else — the chat interface, the helpful tone, the step-by-step reasoning — is built on that foundation. Knowing the mechanism makes you a better user: you will write clearer prompts, verify claims that matter, respect token budgets, and recognize fluent nonsense when you see it. The model predicts; you decide what to trust. Try the free tools below while you experiment.
+
+<ToolBox tools={[{ name: 'Text Summarizer', href: 'https://meridianparagon.com/text-summarizer', benefit: 'Condense long articles and documents into clear, readable summaries in seconds.' }, { name: 'Paraphrasing Tool', href: 'https://meridianparagon.com/paraphrasing-tool', benefit: 'Reword sentences and paragraphs while keeping the original meaning intact.' }, { name: 'Grammar Checker', href: 'https://meridianparagon.com/grammar-checker', benefit: 'Catch grammar, spelling, and punctuation errors before you publish.' }, { name: 'Word Counter', href: 'https://meridianparagon.com/word-counter', benefit: 'Count words, characters, and sentences instantly as you write.' }, { name: 'Reading Time Calculator', href: 'https://meridianparagon.com/reading-time-calculator', benefit: 'Estimate how long your text takes to read at an average pace.' }]} />
