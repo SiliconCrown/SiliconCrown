@@ -1,3 +1,15 @@
+import HowCompilersWork from './posts/how-compilers-work.mdx';
+import HowWifiWorks from './posts/how-wifi-works.mdx';
+import RansomwareExplained from './posts/ransomware-explained.mdx';
+import HowSsdsWork from './posts/how-ssds-work.mdx';
+import RecursionExplained from './posts/recursion-explained.mdx';
+import HowRecommendationAlgorithmsWork from './posts/how-recommendation-algorithms-work.mdx';
+import DockerContainersExplained from './posts/docker-containers-explained.mdx';
+import HowOauthWorks from './posts/how-oauth-works.mdx';
+import SortingAlgorithmsCompared from './posts/sorting-algorithms-compared.mdx';
+import HowCloudComputingWorks from './posts/how-cloud-computing-works.mdx';
+import PromptEngineeringGuide from './posts/prompt-engineering-guide.mdx';
+import HowBrowsersRenderPages from './posts/how-browsers-render-pages.mdx';
 import HowVpnsWork from './posts/how-vpns-work.mdx';
 import TcpVsUdp from './posts/tcp-vs-udp.mdx';
 import HowSearchEnginesWork from './posts/how-search-engines-work.mdx';
@@ -53,6 +65,102 @@ const author = 'Editorial Team';
 const authorInitials = 'ET';
 
 export const posts: Post[] = [
+  {
+    slug: 'how-compilers-work',
+    tags: ['compilers', 'programming', 'code generation', 'llvm'],
+    title: 'How Compilers Work: From Source Code to Machine Instructions',
+    description: 'Lexing, parsing, optimization, and code generation: how human-readable code becomes instructions a CPU can execute.',
+    category: 'Programming', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-compilers-work.jpg', popular: 98, Content: HowCompilersWork,
+  },
+  {
+    slug: 'how-wifi-works',
+    tags: ['wifi', 'networking', 'wireless', 'router'],
+    title: 'How Wi-Fi Works: Radio Waves, Channels, and Why Your Signal Drops',
+    description: 'Frequencies, channels, interference, and roaming explained, with practical fixes for dead zones and slow rooms.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-wifi-works.jpg', popular: 97, Content: HowWifiWorks,
+  },
+  {
+    slug: 'ransomware-explained',
+    tags: ['ransomware', 'malware', 'backups', 'security'],
+    title: 'Ransomware Explained: How Attacks Work and How to Defend Against Them',
+    description: 'Encryption extortion, double extortion, and the backup and patching habits that actually stop ransomware.',
+    category: 'Cybersecurity', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/ransomware-explained.jpg', popular: 96, Content: RansomwareExplained,
+  },
+  {
+    slug: 'how-ssds-work',
+    tags: ['ssd', 'storage', 'flash memory', 'hardware'],
+    title: 'How SSDs Work: Flash Memory, Controllers, and Why They Wear Out',
+    description: 'NAND cells, wear leveling, TRIM, and endurance ratings: why solid-state drives are fast and finite.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-ssds-work.jpg', popular: 95, Content: HowSsdsWork,
+  },
+  {
+    slug: 'recursion-explained',
+    tags: ['recursion', 'algorithms', 'programming', 'call stack'],
+    title: 'Recursion Explained: Base Cases, Call Stacks, and Thinking in Smaller Problems',
+    description: 'Base cases, stack frames, and memoization, with worked traces that make recursive thinking click.',
+    category: 'Programming', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/recursion-explained.jpg', popular: 94, Content: RecursionExplained,
+  },
+  {
+    slug: 'how-recommendation-algorithms-work',
+    tags: ['recommendations', 'algorithms', 'feeds', 'machine learning'],
+    title: 'How Recommendation Algorithms Work: Feeds, Filters, and Feedback Loops',
+    description: 'Collaborative filtering, ranking scores, and feedback loops behind the feeds that decide what you see.',
+    category: 'Artificial Intelligence', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-recommendation-algorithms-work.jpg', popular: 99, Content: HowRecommendationAlgorithmsWork,
+  },
+  {
+    slug: 'docker-containers-explained',
+    tags: ['docker', 'containers', 'devops', 'linux'],
+    title: 'Docker and Containers Explained: Images, Isolation, and Why Developers Love Them',
+    description: 'Images, layers, namespaces, and cgroups: how containers package software without virtual machines.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/docker-containers-explained.jpg', popular: 98, Content: DockerContainersExplained,
+  },
+  {
+    slug: 'how-oauth-works',
+    tags: ['oauth', 'authentication', 'tokens', 'security'],
+    title: 'How OAuth Works: Tokens, Scopes, and Signing In Without Sharing Passwords',
+    description: 'Authorization codes, access tokens, scopes, and PKCE explained step by step with real flows.',
+    category: 'Cybersecurity', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-oauth-works.jpg', popular: 95, Content: HowOauthWorks,
+  },
+  {
+    slug: 'sorting-algorithms-compared',
+    tags: ['sorting', 'algorithms', 'complexity', 'data structures'],
+    title: 'Sorting Algorithms Compared: Bubble, Merge, Quick, and When Each Wins',
+    description: 'Complexity, stability, and memory compared across the classic sorts, with guidance for real data.',
+    category: 'Data & Algorithms', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/sorting-algorithms-compared.jpg', popular: 93, Content: SortingAlgorithmsCompared,
+  },
+  {
+    slug: 'how-cloud-computing-works',
+    tags: ['cloud computing', 'virtualization', 'servers', 'infrastructure'],
+    title: 'How Cloud Computing Works: Virtual Machines, Regions, and Renting the Internet',
+    description: 'Virtualization, regions, managed services, and the economics of renting compute by the second.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-cloud-computing-works.jpg', popular: 97, Content: HowCloudComputingWorks,
+  },
+  {
+    slug: 'prompt-engineering-guide',
+    tags: ['prompt engineering', 'ai', 'llm', 'productivity'],
+    title: 'Prompt Engineering Guide: Getting Reliable Answers from AI Models',
+    description: 'Structure, examples, constraints, and evaluation: practical techniques for dependable AI output.',
+    category: 'Artificial Intelligence', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/prompt-engineering-guide.jpg', popular: 99, Content: PromptEngineeringGuide,
+  },
+  {
+    slug: 'how-browsers-render-pages',
+    tags: ['browsers', 'rendering', 'web performance', 'css'],
+    title: 'How Browsers Render Pages: Parsing, Layout, Paint, and the Critical Path',
+    description: 'DOM, CSSOM, layout, and compositing: the pipeline between HTML bytes and pixels on screen.',
+    category: 'Web Development', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/how-browsers-render-pages.jpg', popular: 96, Content: HowBrowsersRenderPages,
+  },
   {
     slug: 'how-vpns-work',
     tags: ['vpn','encryption','privacy','networking'],

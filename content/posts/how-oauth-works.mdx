@@ -1,0 +1,104 @@
+import { Callout } from '@/components/Callout';
+
+Every time you click "Sign in with Google," connect a calendar app to your account, or let a photo-printing service read pictures from your cloud storage, OAuth is almost certainly doing the work behind the scenes. Before OAuth, the common way for one service to access another on your behalf was brutally simple: you gave it your username and password. That meant handing a third party the keys to your entire account, with no way to limit what it could do and no way to revoke access except changing your password everywhere. OAuth replaced that bargain with delegation. Instead of sharing your password, you approve a specific request, and the service receives a token — a limited, revocable credential that grants only the access you approved, for only as long as policy allows. This article explains the roles, flows, tokens, and scopes involved, why the details matter for security, and where OAuth ends and true sign-in begins.
+
+<Callout title="Key takeaways">
+
+  - OAuth 2.0 is an authorization framework: it lets an application access resources on your behalf without ever seeing your password.
+  - The authorization code flow with PKCE is the recommended flow for web, mobile, and single-page applications.
+  - Access tokens are short-lived and scoped; refresh tokens are longer-lived and must be protected and rotated.
+  - Scopes define what a token may do — reading a profile is very different from deleting files — and should always be as narrow as possible.
+  - OAuth alone is not sign-in; OpenID Connect adds an identity layer on top of OAuth for authentication.
+
+</Callout>
+
+## Background: The Password-Sharing Problem
+
+In the mid-2000s, web services increasingly wanted to combine data: a printing site wanted your photos, a contact manager wanted your address book, a dashboard wanted your analytics. The expedient solution was asking for your credentials for the other service and logging in as you. The security consequences were severe. The third party could do anything you could do, including actions you never intended. If that service was breached, attackers gained passwords that users had often reused elsewhere. There was no audit trail distinguishing your actions from the app's, and revoking access meant changing your password, breaking every other integration at once.
+
+OAuth 1.0, published in 2007 and standardized as RFC 5849 in 2010, introduced delegated authorization with signed requests. It worked but was complex to implement, and its signing requirements discouraged adoption. OAuth 2.0, standardized in RFC 6749 in 2012, simplified the model around bearer tokens transported over HTTPS — whoever presents the token is trusted, so the channel and storage must be protected. That simplification, plus extensions such as PKCE (Proof Key for Code Exchange, RFC 7636), made OAuth 2.0 the foundation for API access across the modern web, from social logins to banking APIs. Understanding it means understanding four roles and a handful of flows.
+
+## The Four Roles and How the Main Flow Works
+
+OAuth defines four roles. The **resource owner** is you, the person who can grant access. The **client** is the application asking for access — a website, mobile app, or service. The **authorization server** is the system that authenticates you, asks for your consent, and issues tokens. The **resource server** hosts the protected data or API and checks tokens before answering requests. In many large platforms the authorization and resource servers are operated by the same company, but the roles remain distinct.
+
+The authorization code flow — the flow recommended for almost everything — proceeds like this:
+
+1. **The client redirects you to the authorization server.** The request includes the client's identity, the scopes it wants, a redirect address where the answer should be sent, and a random `state` value that protects against cross-site request forgery. With PKCE, the client also sends a hashed code challenge derived from a secret it keeps.
+2. **You authenticate and consent.** On the authorization server's own page — never inside the client — you sign in, complete any multi-factor steps, and see exactly what the client is requesting. You approve or deny. Your password is only ever entered on the provider's domain.
+3. **The server returns an authorization code.** Your browser is redirected back to the client with a short-lived, single-use code. The code itself grants nothing; it is a claim ticket.
+4. **The client exchanges the code for tokens.** Directly, server-to-server or from the app, the client presents the code along with its PKCE secret (and, for confidential clients, its client secret). The authorization server verifies everything matches the original request.
+5. **Tokens are issued.** The client receives an access token, typically valid for minutes to an hour, and often a refresh token for obtaining new access tokens later. If OpenID Connect is in use, an ID token describing who signed in is included as well.
+6. **The client calls the API.** Each request to the resource server carries the access token, usually in an `Authorization: Bearer` header. The resource server validates the token's signature or checks it with the authorization server, confirms the scopes cover the action, and responds.
+
+The elegance is in the separation: the browser only ever carries a one-time code, the password never leaves the provider, and the powerful tokens travel over direct, authenticated channels.
+
+## Tokens, Scopes, and Lifetimes
+
+An **access token** is the working credential. It may be an opaque string the resource server must look up, or a self-contained JSON Web Token (JWT) whose signature, expiry, issuer, and scopes can be verified locally. Short lifetimes — commonly 5 to 60 minutes — limit the damage if one leaks, because the window of misuse closes quickly.
+
+A **refresh token** is the long-term credential, exchanged for fresh access tokens without bothering you again. Because it is powerful and long-lived, modern practice is strict: store it securely, rotate it on every use so an old one becomes invalid, and detect reuse — if a rotated-out refresh token appears again, that signals theft and the whole token family should be revoked.
+
+**Scopes** are the permission labels attached to a grant, such as reading a calendar, sending mail, or viewing a profile. They implement least privilege: an app that only displays your schedule should never receive a scope that lets it delete events. Consent screens translate scopes into plain language, and users should read them — a flashlight app asking to read all your files is telling you something. Developers, in turn, should request the minimum scopes for the feature at hand and ask for more later, in context, rather than demanding everything up front.
+
+Other flows exist for situations without a user present. The **client credentials** flow lets a service authenticate as itself for machine-to-machine calls. The **device authorization grant** suits televisions and command-line tools: the device shows a short code, you approve it on your phone, and the device polls for its token. Older flows — implicit, which exposed tokens in browser URLs, and resource owner password credentials, which reintroduced password sharing — are now discouraged and excluded from the OAuth 2.1 consolidation.
+
+<Callout title="OAuth is not authentication">
+OAuth answers the question "may this app access these resources?" It does not, by itself, prove who signed in. OpenID Connect (OIDC) layers identity on top: a standardized ID token, a userinfo endpoint, and discovery documents. If a "Sign in with..." button is what you are building, you want OIDC on top of OAuth, not raw OAuth access tokens treated as proof of identity.
+</Callout>
+
+## OAuth Approaches Compared
+
+| Approach | Who holds the password | Access limits | Revocation | Best suited for |
+| --- | --- | --- | --- | --- |
+| Sharing credentials | The third-party app | None; full account access | Change password everywhere | Nothing; avoid |
+| API keys | No user involved | Whatever the key allows | Delete the key | Server-to-server access to your own data |
+| OAuth authorization code + PKCE | Only the provider | Scopes and token expiry | Revoke the grant or token | Web, mobile, and single-page apps acting for users |
+| OAuth client credentials | No user involved | Scopes on the client | Disable the client | Machine-to-machine services |
+| OpenID Connect | Only the provider | Scopes plus identity claims | Revoke the grant or session | Sign-in and identity, built on OAuth |
+
+## Pros and Cons
+
+The benefits explain OAuth's dominance. Users never expose passwords to third parties, so a breach at one app does not cascade into account takeovers elsewhere. Access is granular through scopes, time-limited through token expiry, and revocable per application from the provider's settings page. Providers keep control of authentication, so improvements such as passkeys and multi-factor prompts apply everywhere at once. Developers gain a standard, well-tested protocol instead of inventing credential handling.
+
+The costs are complexity and subtlety. OAuth has many moving parts — redirects, codes, challenges, token storage, rotation — and small implementation errors create real vulnerabilities: accepting arbitrary redirect addresses, skipping `state` validation, or storing tokens where scripts can steal them. The consent model can also be abused socially, tricking users into approving malicious apps with innocent names. And tokens are bearer credentials: anyone who obtains one can use it until it expires, so transport encryption and careful storage are non-negotiable.
+
+## Common Mistakes
+
+The most damaging mistake is treating an access token as proof of identity and building sign-in on it directly; that is what OpenID Connect's ID token is for. A second is loose redirect URI matching — allowing prefixes or wildcards lets attackers divert authorization codes to sites they control. Third is skipping PKCE in mobile and browser apps, which historically allowed intercepted codes to be exchanged by other apps on the device. Fourth is requesting overly broad scopes "just in case," expanding both breach impact and user distrust. Fifth is storing refresh tokens in places accessible to arbitrary JavaScript, where one cross-site scripting flaw exfiltrates long-lived access. Finally, many teams forget revocation and logout semantics: signing out of the client does not automatically revoke tokens at the provider, and users expect the provider's connected-apps page to be authoritative.
+
+## Limitations Worth Knowing
+
+OAuth delegates authorization; it does not decide what a user should be allowed to do inside your own application — that authorization logic remains yours. It does not protect tokens after issuance, so endpoint security, logging, and anomaly detection still matter. Consent fatigue is real: users click through permission screens, which places responsibility on providers to highlight dangerous scopes and on developers to ask for little. OAuth also assumes a trustworthy authorization server and a secure browser or app environment; a compromised device undermines everything above it. Finally, standards evolve — sender-constrained tokens, pushed authorization requests, and the OAuth 2.1 consolidation continue tightening the model — so implementations should follow current best-practice guidance rather than decade-old tutorials.
+
+## Frequently Asked Questions
+
+### Does "Sign in with Google" use OAuth?
+
+It uses OpenID Connect, which is built on OAuth 2.0. OAuth handles the delegation of access, while OpenID Connect adds the ID token and standardized identity information that let the site know who you are. In everyday language the whole thing is called OAuth, but the distinction matters for security.
+
+### What happens if an access token is stolen?
+
+Whoever holds it can use it until it expires, which is why lifetimes are short and HTTPS is mandatory. Refresh tokens are guarded more heavily, rotated on each use, and monitored for reuse. If you suspect compromise, revoking the app's access in the provider's settings invalidates its tokens.
+
+### Why does an app ask for permission again sometimes?
+
+Because grants expire, scopes change, or the provider's policy requires fresh consent for sensitive access. An app requesting a new capability — say, moving from reading your calendar to editing it — must ask again so you can approve the expanded scope knowingly.
+
+### Is OAuth safe for banking and healthcare APIs?
+
+Yes, with the stronger profiles built on it. Financial-grade API standards layer mutual TLS, signed requests, and strict redirect rules on top of OAuth. The base protocol is the starting point; regulated industries add constraints appropriate to the risk.
+
+## Conclusion
+
+OAuth's core idea is simple enough to state in one sentence: replace shared passwords with limited, revocable tokens issued after explicit consent. Everything else — authorization codes, PKCE challenges, scopes, refresh-token rotation, OpenID Connect identity — exists to make that idea hold up against interception, theft, and misuse at internet scale. For users, the practical habits are reading consent screens, granting the narrowest access that works, and periodically reviewing connected apps. For developers, the discipline is using the authorization code flow with PKCE, validating every redirect and state value, keeping tokens short-lived and well stored, and reaching for OpenID Connect when identity is the goal. The web plumbing around tokens and links still needs care, and the tools below help you inspect and generate those pieces safely.
+
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [URL Shortener](https://meridianparagon.com/url-shortener) — Turn long authorization and redirect links into short, shareable URLs.
+- [MIME Type Lookup](https://meridianparagon.com/mime-type-lookup) — Find the correct content type for files and API responses.
+- [Base64 Image Decoder](https://meridianparagon.com/base64-image-decoder) — Decode Base64 strings back into viewable images.
+- [Image to Base64 Converter](https://meridianparagon.com/image-base64-converter) — Encode images as Base64 for embedding in pages and payloads.
+- [WhatsApp Link Generator](https://meridianparagon.com/whatsapp-link-generator) — Create click-to-chat links with a prefilled message.

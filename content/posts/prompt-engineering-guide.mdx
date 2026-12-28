@@ -1,0 +1,96 @@
+import { Callout } from '@/components/Callout';
+
+Two people can ask the same AI model the same question and get wildly different results — one a precise, usable answer, the other a vague paragraph that misses the point entirely. The difference is rarely luck. It is the prompt: the instruction, context, and constraints wrapped around the question. Prompt engineering is the craft of shaping that input so a large language model reliably produces the output you actually want, in the format you need, at the quality your work demands. It is not magic words or secret incantations, and it is not a substitute for understanding what these models are — statistical pattern completers with enormous reading behind them and no direct access to truth. It is, instead, a practical discipline closer to writing a good brief for a brilliant but literal-minded colleague: be clear about the goal, supply the context, show examples of good work, and specify how the result should look. This guide covers the techniques that consistently matter, the ones that are mostly folklore, and how to build prompts you can test and trust rather than prompts that worked once by accident.
+
+<Callout title="Key takeaways">
+
+  - A prompt is a specification: task, context, constraints, and output format. The clearer each part, the more reliable the answer.
+  - Examples beat adjectives. Showing two or three input–output pairs (few-shot prompting) anchors style and format better than describing them.
+  - Asking the model to reason step by step improves accuracy on multi-step problems, because it spends computation on intermediate steps.
+  - Grounding — giving the model source material and instructing it to answer only from that material — is the strongest defense against confident fabrication.
+  - Reliability comes from testing: run a prompt against many cases, measure failures, and iterate. A prompt that worked once is an anecdote, not a system.
+
+</Callout>
+
+## Background: Why Wording Changes Everything
+
+A large language model does not look up answers; it predicts text. Trained on vast amounts of writing, it has learned the statistical shape of explanations, code, arguments, summaries, and dialogue, and given a prompt it continues in the direction the prompt points. That is why phrasing matters so much: the prompt is not a query to a database, it is the opening of a document the model is completing. A vague prompt opens a vague document. A prompt that reads like the start of an expert's careful work invites a continuation of the same quality.
+
+Early users discovered this empirically. Researchers then systematized it: few-shot prompting showed that examples inside the prompt could teach a model a task it was never explicitly trained on, and chain-of-thought research showed that prompting a model to articulate intermediate reasoning substantially improved its performance on arithmetic and logic. Modern chat models add instruction tuning and system prompts on top, but the foundation is unchanged — the model is still completing a pattern, and your job is to make the right pattern the most probable one. Everything in this guide follows from that single idea.
+
+## How Reliable Prompting Works, Step by Step
+
+Think of a strong prompt as having five components, assembled deliberately:
+
+1. **Assign a role and a goal.** Opening with context — "You are a senior technical editor preparing documentation for new engineers" — narrows the enormous space of possible continuations toward a specific register, vocabulary, and standard of care. Role assignment is not flattery; it is conditioning. Follow it with the actual goal stated as an outcome, not a topic: not "write about caching," but "explain caching so a junior developer can decide when to add it, in under 400 words."
+2. **Provide the context the model cannot know.** The model knows the public internet, not your codebase, your customer, your data, or last week's decision. Paste the relevant material in: the document to summarize, the error message, the constraints of the project. Every fact you supply is a fact the model does not have to guess, and guessing is where fabrication begins. Be selective, though — burying the key paragraph inside 50 pages of noise dilutes attention; relevant context beats total context.
+3. **Show examples of what good looks like.** Two or three examples of input and desired output — few-shot prompting — communicate format, tone, length, and edge-case handling more precisely than paragraphs of description. If you want classifications in a fixed set of labels, show labeled examples. If you want a particular JSON structure, show one. Examples are the highest-bandwidth instruction you can give.
+4. **Specify constraints and format explicitly.** Length, structure, audience, what to include, what to avoid, and the exact output shape. "Respond with a table: column one the option, column two the cost, column three the risk" produces something you can use directly; leaving format to chance produces prose you must rework. For programmatic use, structured output — JSON with named fields — turns the model from a writer into a component.
+5. **Ask for reasoning before conclusions on hard problems.** For multi-step questions, instruct the model to work through the problem step by step before giving the final answer. This is not theater: generating intermediate tokens gives the model more computation per decision and exposes errors you can inspect. For simple lookups and creative tasks, skip it — forced reasoning adds cost and sometimes talks the model out of a correct instinct.
+
+Two numbers calibrate expectations. First, consistency: with temperature — the setting controlling randomness — at its default, the same prompt can produce noticeably different answers on each run; for tasks where you need repeatability, lower the temperature toward zero. Second, context windows: modern models accept anywhere from tens of thousands to over a million tokens of input, which makes "paste the whole document" viable, but quality still degrades when the crucial detail is one line in a haystack. Capacity is not attention.
+
+## Techniques That Earn Their Keep
+
+Beyond the basic structure, a handful of techniques repeatedly prove their value. **Decomposition** breaks a complex task into stages — outline first, then expand; extract facts, then write — because each stage is an easier prediction than the whole. **Self-critique** asks the model to review its own draft against explicit criteria and revise; models are often better editors than first-draft writers. **Grounding with citation** instructs the model to answer only from provided sources and to quote or cite the supporting passage, converting unverifiable claims into checkable ones. **Negative constraints** — "do not invent statistics; if the source does not say, write 'not specified'" — give the model an honorable exit instead of forcing it to fill gaps with plausible fiction. And **iteration** itself is a technique: treat the first answer as a draft, diagnose precisely what is wrong, and feed that diagnosis back. The conversation is a feedback loop, and the human's judgment inside it is where quality actually comes from.
+
+<Callout title="The model is confident, not correct">
+Language models produce fluent text whether or not the content is true, and their tone carries no information about accuracy. A prompt can reduce fabrication — grounding, citations, permission to say "I don't know" — but it cannot eliminate it. Anything that matters must be verified against a source the model did not generate. Prompt engineering improves the odds; verification settles the question.
+</Callout>
+
+## Prompting Approaches Compared
+
+| Approach | How it works | Strength | Weakness | Best suited for |
+| --- | --- | --- | --- | --- |
+| Zero-shot | Instruction only, no examples | Fast, simple | Format and style drift | Quick questions, drafts |
+| Few-shot | Instruction plus 2–5 examples | Anchors format and tone | Examples consume context | Classification, extraction, consistent style |
+| Chain-of-thought | Ask for step-by-step reasoning | Better multi-step accuracy | Slower, more tokens | Math, logic, planning |
+| Grounded / RAG-style | Answer only from supplied sources | Verifiable, low fabrication | Limited to provided material | Support answers, document Q&A |
+| Structured output | Require JSON or a fixed schema | Machine-readable, testable | Less natural prose | Pipelines, automation |
+| Self-critique loop | Draft, critique against criteria, revise | Catches errors and gaps | Costs extra calls | High-stakes writing and code |
+
+## Pros and Cons
+
+Done well, prompt engineering is remarkable leverage: minutes of careful specification can turn a general model into a dependable specialist for summarization, classification, drafting, translation, and analysis, with no training and no code. Prompts are portable, inspectable, and cheap to change, and the skill transfers across every model and product.
+
+The limits are just as clear. Prompts are brittle — a wording that shines on one model version can degrade on the next, so production prompts need regression tests like any other code. Prompting cannot add knowledge the model does not have or access it does not possess; no phrasing makes a model know your private data unless you supply it. And the field attracts folklore — magic phrases, threats, and bribes aimed at the model — which occasionally correlate with better outputs for mundane reasons (longer, more specific prompts) while teaching nothing transferable. Treat any technique you cannot explain mechanically with suspicion.
+
+## Common Mistakes
+
+The most common mistake is underspecification followed by disappointment: "write a marketing email" and then blaming the model for not knowing the product, audience, or voice. The model filled your gaps with averages; averages are bland. A second is the opposite — the mega-prompt, thousands of words of tangled instructions with contradictions buried inside, which the model resolves unpredictably. A third is asking for everything in one shot instead of decomposing: research, outline, draft, and polish in a single generation, then wondering why each part is shallow. A fourth is trusting fluent output on factual matters — citations, statistics, legal clauses — without verification; fabricated references are a documented failure mode, delivered in perfect formatting. Finally, many people never test: they keep the first prompt that produced a good answer and build a workflow on it, discovering its failure rate only when a customer does.
+
+## Limitations Worth Knowing
+
+Prompt engineering operates within hard boundaries. It cannot fix a model that lacks the capability or knowledge a task requires; at some point the answer is a bigger model, retrieval over real data, tools the model can call, or fine-tuning. It does not provide guarantees — outputs are probabilistic, and even temperature-zero responses can shift when providers update models. Long contexts cost money and latency on every call, so stuffing everything into every prompt is an economic decision, not just a technical one. There are also safety and privacy boundaries: pasting sensitive data into a third-party model is a data-governance decision, and prompts that ask models to evade their own safeguards are both unreliable and, in production systems, a liability. Finally, beware prompt injection when your application feeds untrusted text to a model: instructions hidden in that text can hijack behavior, and no system prompt wording fully prevents it — architecture, not phrasing, is the defense.
+
+## Frequently Asked Questions
+
+### Do I need to be polite or say "please" to the model?
+
+Politeness has no reliable mechanical effect; the model has no feelings to spare. What sometimes looks like a politeness effect is really specificity — courteous requests tend to be longer and clearer. Write clearly and completely, in whatever tone you like, and spend your words on context and constraints instead of courtesy.
+
+### How many examples should I include in a few-shot prompt?
+
+Two to five examples usually capture most of the benefit. Choose examples that cover the range of cases, especially edge cases and the exact output format, rather than five near-identical easy ones. If quality keeps rising with more examples, that is a signal the task may eventually deserve fine-tuning or a retrieval system instead.
+
+### Why does the same prompt give different answers each time?
+
+Because generation is probabilistic: at each step the model samples from a distribution of plausible next tokens, controlled by the temperature setting. Higher temperature means more variety and more risk; near zero, answers become nearly deterministic. For extraction, classification, and code, low temperature is usually right; for brainstorming, variety is the point.
+
+### Is prompt engineering still relevant as models improve?
+
+Yes, though the emphasis shifts. Stronger models need less coaxing on format and basic reasoning, but they reward clear goals, good context, and explicit criteria even more, because they can act on richer specifications. The durable skill is not tricks; it is specifying work precisely and verifying results — which was always the real job.
+
+## Conclusion
+
+Reliable answers from AI models are not coaxed out with secret phrases; they are specified into existence. State the goal, supply the context only you have, show examples of good output, constrain the format, ask for reasoning where the problem is hard, and ground factual work in sources the model must cite. Then test the prompt the way you would test code, because a single good answer proves almost nothing. The models will keep improving, and some of today's techniques will fade into the platform, but the core discipline — precise specification plus verification — is simply good engineering applied to a new kind of component. Master that, and the model stops being a slot machine and starts being an instrument. The tools below help with the writing and content work that good prompts so often produce.
+
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Lorem Ipsum Generator](https://meridianparagon.com/lorem-ipsum-generator) — Generate placeholder text to test layouts while real copy is being drafted.
+- [Fancy Font Generator](https://meridianparagon.com/fancy-font-generator) — Turn plain text into stylish Unicode fonts for profiles and posts.
+- [Instagram Bio & Caption Generator](https://meridianparagon.com/instagram-bio-caption-generator) — Draft bios and captions with the right length and tone.
+- [Tweet / Post Preview](https://meridianparagon.com/tweet-post-preview) — Preview how a post will look before you publish it.
+- [Social Media Banner Maker](https://meridianparagon.com/social-media-banner-maker) — Create correctly sized banners for your profiles in minutes.

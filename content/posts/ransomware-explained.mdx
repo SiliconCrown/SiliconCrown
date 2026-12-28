@@ -1,0 +1,95 @@
+import { Callout } from '@/components/Callout';
+
+Ransomware is the rare cyberattack whose mechanism is simple enough to explain in one sentence — criminals encrypt your files and demand payment for the key — yet whose impact can shut down hospitals, pipelines, city governments, and companies of every size. That simplicity is deceptive. Behind the ransom note sits a mature criminal industry: access brokers who sell footholds into networks, malware developers who lease encryption tools for a cut of the proceeds, negotiators who haggle over price, and money launderers who move the payment. Modern attacks are rarely smash-and-grab; intruders often spend days or weeks inside a network first, stealing data, mapping backups, and timing the encryption for maximum disruption. Understanding how these attacks actually unfold — entry, escalation, exfiltration, encryption, extortion — is what separates organizations that recover in days from those that pay, close, or both. This article explains the anatomy of a ransomware attack, why paying is a gamble rather than a solution, and which defenses genuinely change the outcome, for home users and businesses alike.
+
+<Callout title="Key takeaways">
+
+  - Ransomware encrypts files with strong cryptography; without the attacker's private key or a clean backup, recovery by decryption is effectively impossible.
+  - Most attacks begin with phishing, stolen credentials, or unpatched internet-facing systems — not exotic zero-days.
+  - Modern groups practice double extortion: they steal data before encrypting and threaten to publish it, so backups alone no longer end the incident.
+  - The single most effective defense is tested, offline or immutable backups, combined with multi-factor authentication and prompt patching.
+  - Paying the ransom guarantees nothing: keys may not arrive, decryption may be slow or corrupt, and victims who pay are more likely to be targeted again.
+
+</Callout>
+
+## Background: From AIDS Trojan to Criminal Industry
+
+Ransomware is older than the web. In 1989 the "AIDS Trojan" spread on floppy disks, hid files, and demanded $189 sent to a post office box in Panama; its encryption was weak enough to reverse. For two decades the idea smoldered, limited by payment logistics. Two developments ignited it: strong, correctly implemented public-key cryptography in malware, so victims genuinely could not decrypt on their own, and cryptocurrency, which let attackers collect payment across borders without a bank account. CryptoLocker in 2013 combined both and proved the business model at scale.
+
+The next shift was organizational. Ransomware-as-a-service (RaaS) let skilled developers lease malware, payment portals, and negotiation support to affiliates who run the actual intrusions, typically keeping 70–90% of each ransom. Specialization followed: initial access brokers sell entry into already-compromised networks, and some groups focus purely on data theft and extortion without encryption at all. Attacks also moved upmarket, from individuals paying a few hundred dollars to enterprises and public institutions facing demands in the millions, because downtime at that scale costs more than the ransom. The 2021 Colonial Pipeline shutdown, which disrupted fuel supply across the US East Coast, showed that even an attack on IT systems can halt physical operations when organizations cannot tell what is safe to run.
+
+## How a Ransomware Attack Works, Step by Step
+
+A typical enterprise attack unfolds in recognizable stages, often over days or weeks:
+
+1. **Initial access.** The most common doors are mundane: a phishing email with a malicious attachment or link, a remote-access service (VPN, RDP) protected by a stolen or weak password without multi-factor authentication, or an unpatched vulnerability in an internet-facing server. Access may be bought from a broker who compromised the network earlier. At home, the equivalents are pirated software, fake updates, and malicious downloads.
+2. **Establishing a foothold.** Malware installs persistence so it survives reboots, disables or evades antivirus, and opens a command-and-control channel. Attackers increasingly use "living off the land" — legitimate built-in tools like PowerShell and remote management utilities — so their activity blends with normal administration.
+3. **Privilege escalation and lateral movement.** The intruder harvests credentials from memory and browsers, escalates to administrator or domain-admin rights, and spreads to other machines, especially servers. The goal is reach: encrypting one laptop is an inconvenience; encrypting every file server and domain controller at once is a crisis.
+4. **Reconnaissance and data theft.** Before encrypting, groups locate valuable data and backups, then exfiltrate files — customer records, financial documents, intellectual property — to threaten publication. This is the "double" in double extortion, and it means restoring from backup does not make the stolen data unstolen.
+5. **Sabotaging recovery.** Attackers delete shadow copies, corrupt or encrypt backup servers, and disable recovery tools. If backups are reachable with the same stolen admin credentials, they are treated as just more files to encrypt. This step is why backup architecture, not just backup existence, decides outcomes.
+6. **Encryption and the ransom note.** At a chosen moment — often a weekend or holiday, when response is slowest — the malware encrypts files across the network, typically with a fast symmetric cipher (AES or ChaCha20) per file and the file keys wrapped with the attacker's public key, so only their private key can unwrap them. Modern variants encrypt only part of each file ("intermittent encryption") to finish faster and evade detection. Ransom notes appear, deadlines are set, and a negotiation portal opens.
+7. **Extortion and aftermath.** Demands are calibrated to the victim's size and insurance. Negotiators may offer "proof" by decrypting sample files. Victims face simultaneous decisions about payment, disclosure obligations, regulators, customers, and law enforcement — under time pressure, with systems down.
+
+The cryptography deserves emphasis because it forecloses the hopeful option. Properly implemented hybrid encryption cannot be brute-forced; the key space is astronomically beyond reach. Free decryptors exist only when a group made an implementation mistake, reused keys, or had keys seized by law enforcement. Planning to "just decrypt it ourselves" is not a plan.
+
+<Callout title="Backups decide whether ransomware is an incident or a catastrophe">
+Every other control tries to keep attackers out or slow them down. Backups determine what happens when those controls fail. The standard that works is 3-2-1: three copies of data, on two different media, with one copy offline or immutable — meaning ransomware with stolen admin credentials cannot alter or delete it. Equally important, restores must be tested. An untested backup is a hypothesis, and many organizations have discovered during an attack that their backups were incomplete, corrupt, or encrypted alongside everything else.
+</Callout>
+
+## Attack Types and Defenses Compared
+
+| Variant / approach | How it harms you | What actually defends against it |
+| --- | --- | --- |
+| Crypto ransomware | Encrypts files, demands payment for the key | Offline/immutable backups, endpoint protection, patching |
+| Locker ransomware | Locks the screen or device without encrypting files | Reinstalling the OS, backups, avoiding malicious downloads |
+| Double extortion | Steals data first, threatens publication plus encryption | Data minimization, encryption at rest, network segmentation, monitoring exfiltration |
+| Ransomware-as-a-service | Affiliates run attacks with leased tooling at scale | Same fundamentals; volume means assume attempts are constant |
+| Wiper disguised as ransomware | Destroys data with no real decryption option | Backups only — payment cannot help even in principle |
+
+On the defense side, controls rank by leverage. Multi-factor authentication on remote access and email blocks the credential-based entries that start a large share of attacks. Patching internet-facing systems promptly closes the vulnerability route. Endpoint detection and response (EDR) tools spot the behavioral patterns — mass file modification, shadow-copy deletion — even when malware is new. Network segmentation keeps a compromised workstation from reaching backup servers and domain controllers. Least-privilege accounts limit how far stolen credentials reach. Email filtering and user training reduce phishing success, though training alone, without technical controls, is the weakest layer. For home users the same list compresses to: automatic updates, unique passwords with MFA, reputable built-in antivirus left enabled, and backups to a drive that is not permanently plugged in or a versioned cloud backup.
+
+## Pros and Cons — of Paying the Ransom
+
+Because the decision is sometimes framed as purely practical, it deserves a clear-eyed treatment. The argument for paying is speed and certainty of a different kind: if the decryptor works, operations resume sooner, and some organizations calculate that downtime costs more per day than the demand. Attackers, wanting future victims to pay, often do provide working keys — their business model depends on reputation.
+
+The cons are heavy. Payment does not guarantee a key, a complete decryption, or deletion of stolen data; surveys of victims repeatedly find a substantial share never fully recover their data even after paying, and decryption tools are often buggy and slow. Payment funds and encourages further attacks, may violate sanctions law if the group is a designated entity, and marks the victim as willing to pay, inviting repeat targeting. It also does nothing to fix the entry point, so reinfection is common. Official guidance from agencies such as CISA and the FBI is not to pay, and to report the incident instead — law enforcement sometimes holds seized decryption keys and can identify the group. The real alternative to paying is not suffering; it is having backups and a response plan prepared before the attack, which is precisely why preparation is the whole game.
+
+## Common Mistakes
+
+The most damaging mistake is backups that are online, writable, and reachable with everyday admin credentials — attackers encrypt them first. Closely related is never testing a restore. Second is exposing remote desktop or VPN access with password-only authentication; credential stuffing makes this an open door. Third is slow patching of internet-facing systems, where known vulnerabilities are exploited within days of disclosure. Fourth is assuming antivirus alone suffices, when modern intrusions use legitimate tools and stolen credentials that look like normal administration. Fifth is keeping every historical file forever, maximizing what can be stolen and leaked; data you no longer hold cannot be extorted. Sixth, during an incident, is wiping machines immediately in a panic, destroying evidence needed to find the entry point and determine what was taken — or, conversely, leaving systems running and connected while encryption spreads. The correct first moves are to isolate affected systems from the network, preserve evidence, and engage a prepared response process.
+
+## Limitations Worth Knowing
+
+No defense is absolute. Determined attackers with a valid credential and a plausible phishing lure can bypass strong perimeters, and zero-day vulnerabilities exist. Backups solve encryption but not data theft: once files are exfiltrated, the extortion and breach-notification problem remains even with perfect restores. Cyber insurance has tightened considerably, with insurers requiring MFA, EDR, and tested backups, and sometimes excluding certain attack types. Detection has limits too — intermittent encryption and living-off-the-land techniques are designed to look ordinary, so some intrusions are discovered only at detonation, after weeks of dwell time. Finally, small organizations face a resource asymmetry: they are targeted precisely because defenses are thinner, which makes the cheap, high-leverage basics — MFA, patching, offline backups — even more important than advanced tooling they cannot staff.
+
+## Frequently Asked Questions
+
+### Can encrypted files be recovered without paying?
+
+Only if you have clean backups, the malware was flawed, or law enforcement has obtained the keys. Reputable free decryptor collections such as No More Ransom host tools for specific families where keys are known. Against correctly implemented modern ransomware with no backup, decryption is not computationally feasible, which is why prevention and backups carry the entire strategy.
+
+### How do I know if it is ransomware and not just a computer problem?
+
+Ransomware announces itself: files gain strange extensions, documents will not open, and ransom notes appear as text files or wallpaper, often with a deadline and payment instructions. A single application failing is not ransomware; thousands of files changing at once across folders and network drives is. If you see that pattern, disconnect the machine from the network immediately to slow spread, but do not power it off unless instructed, since memory may hold evidence or keys.
+
+### Should a home user pay a small ransom for family photos?
+
+The same logic applies at small scale: payment may not produce a working key, and it rewards the attacker. The better protection is a backup that ransomware cannot reach — an external drive plugged in only during backup, or a cloud service with version history — made before anything goes wrong. If photos exist in cloud photo libraries or on phones, check those copies first before considering anything else.
+
+### What should a business do in the first hours of an attack?
+
+Isolate affected systems from the network to stop spread, preserve evidence, and activate the incident response plan — engaging forensic specialists, legal counsel, and your insurer if you have one. Notify law enforcement. Determine the entry point and scope before restoring, or you may restore into a still-compromised network. Communicate honestly with customers and regulators as obligations require; how an organization handles disclosure often matters as much as the technical recovery.
+
+## Conclusion
+
+Ransomware works because it combines strong cryptography with ordinary weaknesses: a reused password, an unpatched server, backups the attacker can reach. The attack itself is a sequence — entry, escalation, theft, sabotage of recovery, encryption, extortion — and every stage is a place where preparation changes the ending. Multi-factor authentication and patching close the common doors; segmentation and least privilege limit the blast radius; endpoint detection catches behavior that signatures miss; and tested, offline or immutable backups convert the worst case from an existential crisis into a bad week. Paying, by contrast, buys an uncertain key with money that funds the next attack. The organizations that fare best are not the ones with the most exotic tools but the ones that did the basics before they needed them. The tools below help reduce what attackers can learn from your files in the first place, by stripping metadata and protecting sensitive content before you share it.
+
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [EXIF Viewer & Remover](https://meridianparagon.com/exif-viewer-remover) — Inspect and strip photo metadata like GPS location before sharing images.
+- [Blur Face](https://meridianparagon.com/blur-face) — Blur faces in photos to protect identities before publishing them.
+- [PDF Metadata Editor](https://meridianparagon.com/pdf-metadata-editor) — View and clean hidden author and document metadata inside PDF files.
+- [Pastebin](https://meridianparagon.com/pastebin) — Share text snippets quickly without attaching sensitive files.
+- [Quick Notes](https://meridianparagon.com/quick-notes) — Jot down incident checklists and recovery steps in a fast, simple notepad.

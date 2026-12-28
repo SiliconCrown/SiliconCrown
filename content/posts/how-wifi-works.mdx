@@ -1,0 +1,102 @@
+import { Callout } from '@/components/Callout';
+
+Wi-Fi feels like magic until it fails: the video call freezes in the bedroom, the laptop shows full bars but nothing loads, or the connection that was fast at noon crawls in the evening. None of these mysteries require magic to explain. Wi-Fi is radio, governed by the same physics as FM broadcasts and microwave ovens, wrapped in a clever protocol that lets dozens of devices share the air without constantly talking over each other. Your router is a small radio station, your phone is another, and every byte between them rides on electromagnetic waves at specific frequencies, competing with your neighbors' networks, your walls, and your kitchen appliances. Once you understand the frequencies involved, how channels divide the spectrum, and why signal strength decays the way it does, most Wi-Fi problems become diagnosable — and many become fixable by moving a box a few meters or changing one setting. This article explains how Wi-Fi actually works, from radio waves to the standards printed on router boxes, and why your signal drops exactly where it does.
+
+<Callout title="Key takeaways">
+
+  - Wi-Fi is two-way radio in unlicensed bands — mainly 2.4 GHz, 5 GHz, and 6 GHz. Higher frequencies carry more data but penetrate walls worse and travel shorter distances.
+  - The spectrum is divided into channels. On 2.4 GHz only channels 1, 6, and 11 do not overlap; choosing an overlapping channel creates interference with neighbors.
+  - Signal strength falls with the square of distance and is absorbed by walls, water, and metal. Doubling the distance quarters the power, before obstacles take their share.
+  - Advertised speeds are theoretical link rates under ideal conditions. Real throughput is typically 40–70% of the negotiated rate, and the negotiated rate itself drops as signal weakens.
+  - Most "slow Wi-Fi" is one of four things: weak signal, channel congestion, an overloaded or misplaced router, or a slow internet connection behind perfectly good Wi-Fi.
+
+</Callout>
+
+## Background: From Wired Ethernet to Wireless Freedom
+
+Wi-Fi began as a standards problem. In the 1990s, several companies sold incompatible wireless networking gear, so the IEEE created the 802.11 standard in 1997 — a modest 2 megabits per second — and the Wi-Fi Alliance formed in 1999 to certify that products from different vendors actually interoperated. The name "Wi-Fi" itself was a marketing coinage, chosen to sound like "hi-fi"; it is not an abbreviation for anything.
+
+The generations since then read like a speed ladder. 802.11b (1999) delivered 11 Mbps on 2.4 GHz and put wireless in homes. 802.11g (2003) reached 54 Mbps. 802.11n (2009, Wi-Fi 4) introduced MIMO — multiple antennas sending parallel streams — and dual-band operation. 802.11ac (2013, Wi-Fi 5) moved to wider channels on 5 GHz and gigabit-class rates. 802.11ax (2019, Wi-Fi 6) focused on efficiency in crowded environments, and Wi-Fi 6E opened the 6 GHz band. Wi-Fi 7 (802.11be, 2024) widened channels to 320 MHz and lets devices use multiple bands simultaneously. Each generation kept backward compatibility, which is both Wi-Fi's greatest strength and a source of its quirks: your brand-new router still speaks 1999's protocol to an old printer, and slows down politely to do it.
+
+## How Wi-Fi Works: Radio, Bands, and Channels
+
+### The radio basics
+
+Wi-Fi encodes data by modulating a carrier wave — varying its amplitude, phase, or both in precise patterns the receiver can decode. Modern Wi-Fi uses OFDM, splitting a channel into many narrow subcarriers, each carrying a small piece of the data, which makes the signal resilient to reflections bouncing off walls. Denser modulation packs more bits per symbol: Wi-Fi 6 uses 1024-QAM, encoding 10 bits in each symbol, but only when the signal is clean and strong. As you walk away from the router, your device automatically falls back to simpler, tougher modulation — which is why speed degrades gradually rather than switching off.
+
+The three bands behave very differently. The 2.4 GHz band has a wavelength of about 12.5 cm; it passes through walls comparatively well and reaches farther, but it is crowded — Bluetooth, microwave ovens, baby monitors, and every neighbor's router share it — and it offers only about 70 MHz of spectrum. The 5 GHz band (wavelength about 6 cm) has far more room, up to roughly 500 MHz depending on country, so channels can be wider and faster, but walls absorb it more strongly. The 6 GHz band (Wi-Fi 6E and 7) adds up to 1,200 MHz of clean spectrum where regulations allow, with even shorter range. This is the fundamental trade: lower frequency, longer reach; higher frequency, more capacity.
+
+### Channels and interference
+
+Within each band, spectrum is sliced into channels. On 2.4 GHz, channels are spaced 5 MHz apart but each signal is 20 MHz wide, so adjacent channels overlap. Only channels 1, 6, and 11 are fully separated. If your router sits on channel 3 while a neighbor uses channel 1 and another uses 6, you interfere with both — the worst of all worlds. On 5 GHz, channels are properly separated, and you can bond them into 40, 80, or 160 MHz widths for speed, at the cost of fewer distinct channels and more exposure to interference. In a dense apartment building, a narrower 40 MHz channel on a clear frequency often beats an 80 MHz channel fighting three neighbors.
+
+Wi-Fi devices also share airtime by etiquette: listen before talking (CSMA/CA), wait a random backoff, transmit, and expect an acknowledgment. Every device on a channel — including your neighbor's, if it overlaps — consumes airtime. One slow, distant device can drag down the whole network, because transmitting a packet at 6 Mbps occupies the channel roughly 100 times longer than at 600 Mbps. Wi-Fi 6 mitigates this with OFDMA, letting the router serve several devices simultaneously in slices of one channel, which is why it helps most in crowded homes rather than empty ones.
+
+### Why signal drops: distance and obstacles
+
+Radio power follows the inverse-square law: double the distance, quarter the power. In decibel terms, free-space loss at 5 GHz is already about 46 dB at 1 meter and adds roughly 6 dB every time distance doubles, so at 16 meters you have lost about 70 dB before a single wall. Typical transmit power is around 20 dBm (100 milliwatts), and receivers need roughly −70 dBm for a strong connection and struggle below −80 dBm. That budget explains real-world range: the physics leaves only so many decibels to spend.
+
+Obstacles spend them fast. A drywall partition might cost 3–4 dB; brick, 6–10 dB; reinforced concrete, 10–20 dB or more; a metal door or foil-backed insulation can effectively end the signal. Water is a notorious absorber at 2.4 GHz — the frequency microwave ovens use precisely because water absorbs it — so aquariums, water heaters, and even people attenuate the signal. Mirrors reflect, large metal appliances block, and a router tucked inside a TV cabinet behind a metal-framed stand is fighting its own furniture. Placement matters more than most settings: central, elevated, and in the open beats a corner of the basement every time, because every wall between router and device is a tax on the link budget.
+
+<Callout title="Bars measure strength, not speed or quality">
+The Wi-Fi icon shows received signal strength (RSSI), not throughput. You can have full bars and a terrible connection if your channel is congested with neighbors, if the router's internet link is saturated, or if interference corrupts packets so they must be resent. Conversely, two bars on a clean 5 GHz channel can stream video happily. When diagnosing, look at signal in dBm (better than −67 dBm is good, −70 to −80 is marginal) and test actual throughput, not the icon.
+</Callout>
+
+## Wi-Fi Generations Compared
+
+| Standard | Marketing name | Bands | Max channel width | Theoretical max rate | Key advance |
+| --- | --- | --- | --- | --- | --- |
+| 802.11b (1999) | — | 2.4 GHz | 22 MHz | 11 Mbps | Brought Wi-Fi home |
+| 802.11g (2003) | — | 2.4 GHz | 20 MHz | 54 Mbps | OFDM on 2.4 GHz |
+| 802.11n (2009) | Wi-Fi 4 | 2.4 + 5 GHz | 40 MHz | 600 Mbps | MIMO, dual band |
+| 802.11ac (2013) | Wi-Fi 5 | 5 GHz | 160 MHz | 6.9 Gbps | Wide channels, MU-MIMO |
+| 802.11ax (2019) | Wi-Fi 6 / 6E | 2.4 + 5 (+6) GHz | 160 MHz | 9.6 Gbps | OFDMA efficiency, 6 GHz band |
+| 802.11be (2024) | Wi-Fi 7 | 2.4 + 5 + 6 GHz | 320 MHz | 46 Gbps | Multi-link operation, 4K-QAM |
+
+Those headline rates assume maximum antennas, widest channels, closest range, and zero interference. A typical two-antenna laptop on Wi-Fi 6 negotiates at most 1,201 Mbps on an 80 MHz channel and delivers perhaps 500–800 Mbps of real throughput next to the router, falling to double digits through two concrete walls. The gap between box numbers and reality is not fraud so much as best-case physics.
+
+## Pros and Cons
+
+Wi-Fi's virtues are obvious: no cables, whole-home mobility, one access point serving dozens of devices, and standards-based interoperability across brands. Modern Wi-Fi 6/7 performance genuinely rivals wired Ethernet for most home uses, and mesh systems have made coverage in large homes practical.
+
+The weaknesses are inherent to shared radio. Performance varies with distance, obstacles, and neighbors in ways a cable never does. Latency is higher and jitter worse than Ethernet, which competitive gamers and video editors moving huge files still notice. Security depends on configuration: WPA3 is strong, but legacy WPA2 with a weak password can be attacked offline once a handshake is captured, and open networks expose traffic to anyone in range. Finally, Wi-Fi is only the last few meters of your connection — it cannot fix a slow or unreliable internet line feeding the router.
+
+## Common Mistakes
+
+The classic mistake is placing the router where the cable enters the house — a corner, a basement, inside a cabinet — and expecting coverage everywhere. Central and elevated wins. A second is forcing everything onto 2.4 GHz "for range" when 5 GHz would be faster in the same room, or the reverse: clinging to a weak 5 GHz signal through three walls when 2.4 GHz would hold a steadier link. Third is leaving channel selection on an overlapping 2.4 GHz channel or bonding 160 MHz wide in a crowded building. Fourth is blaming Wi-Fi for internet problems: if a wired test is also slow, the fault is upstream. Fifth is buying a faster router while keeping a decade-old laptop adapter that caps the link at 300 Mbps — the slowest device in the chain sets its own ceiling. And many people reboot the router for every problem, which occasionally helps but never fixes placement, channels, or physics.
+
+## Limitations Worth Knowing
+
+Wi-Fi operates in unlicensed spectrum, meaning no one guarantees you a clear channel; your neighbors have as much right to the air as you do. Regulatory limits cap transmit power, so "long-range" antennas mostly help through better placement and directionality, not brute force. Half-duplex operation means a device cannot send and receive simultaneously on the same channel, unlike full-duplex Ethernet, which costs real throughput under bidirectional load. Roaming between access points is ultimately the client's decision, and some devices cling to a distant router ("sticky clients") long after a nearer one is available; mesh systems with fast-roaming standards (802.11k/v/r) help but cannot force every device. Finally, walls are destiny: in a reinforced-concrete building, no single router covers three floors well, and the honest answer is additional access points wired back to the router, not a more expensive single box.
+
+## Frequently Asked Questions
+
+### Why is my Wi-Fi fast in one room and slow in another?
+
+Distance and obstacles. Signal power quarters each time distance doubles, and each wall subtracts several decibels more, with concrete and metal costing the most. As signal weakens, your device negotiates slower, more robust modulation, so throughput falls step by step. Moving the router centrally, or adding a wired access point or mesh node near the slow room, addresses the cause; a "signal booster" placed in the dead zone itself usually does not, because it receives the same weak signal.
+
+### Should I use 2.4 GHz or 5 GHz?
+
+Use 5 GHz (or 6 GHz) for devices near the router that need speed — laptops, TVs, game consoles — and 2.4 GHz for distant or low-bandwidth devices like smart plugs and sensors, where range and wall penetration matter more. If your router combines both under one network name with band steering, it usually makes this choice reasonably; split the names only if devices keep choosing badly.
+
+### Why does my connection slow down in the evening?
+
+Congestion, at two levels. Your neighbors come home and their networks contend for the same channels, raising interference and airtime competition, and your internet provider's local network carries peak-hour load. A channel scan can reveal whether a less crowded channel helps locally; if wired speeds also dip every evening, the bottleneck is the provider, not your Wi-Fi.
+
+### Does a mesh system actually help?
+
+Yes, when nodes are placed well. A mesh node halfway to the dead zone receives a decent signal and rebroadcasts it, extending coverage. But each wireless hop consumes airtime, so a chain of nodes loses throughput at every step; nodes connected by Ethernet cable (wired backhaul) avoid that penalty entirely. One well-placed router beats a badly placed mesh in a small apartment.
+
+## Conclusion
+
+Wi-Fi stops being mysterious once you see it as radio with manners: waves at 2.4, 5, and 6 GHz, divided into channels, shared by listening before talking, weakened by distance squared and by every wall, pipe, and aquarium in between. The generations from 802.11b to Wi-Fi 7 have multiplied capacity a thousandfold, but they have not repealed the inverse-square law or made concrete transparent. So when your signal drops, think in decibels and obstacles: move the router to the center and into the open, pick non-overlapping channels, put fast devices on 5 or 6 GHz and distant ones on 2.4, and add wired access points where physics wins. The tools below help with the unit conversions that come up when comparing speeds, distances, and coverage areas.
+
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Speed Converter](https://meridianparagon.com/speed-converter) — Convert between Mbps, MB/s, Gbps, and other data-rate units to compare real speeds.
+- [Length Converter](https://meridianparagon.com/length-converter) — Convert meters, feet, and inches when planning router placement and cable runs.
+- [Angle Converter](https://meridianparagon.com/angle-converter) — Convert degrees and radians when aiming directional antennas.
+- [Area Converter](https://meridianparagon.com/area-converter) — Convert square meters and square feet to estimate coverage area per access point.
+- [Volume Converter](https://meridianparagon.com/volume-converter) — Convert liters, gallons, and cubic units for everyday measurement conversions.
