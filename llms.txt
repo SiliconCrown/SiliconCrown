@@ -40,3 +40,7 @@
 - [How a CPU Executes Instructions: Fetch, Decode, Execute, and the Pipeline](https://SiliconCrown.github.io/SiliconCrown/posts/how-cpus-execute-instructions/): From clock cycles to superscalar pipelines and branch prediction: what your processor actually does billions of times per second.
 - [REST API Design Best Practices: Resources, Status Codes, and Versioning](https://SiliconCrown.github.io/SiliconCrown/posts/rest-api-design-best-practices/): Resource modeling, status codes, pagination, errors, and versioning: a complete, opinionated guide to APIs developers enjoy using.
 - [Machine Learning vs. Deep Learning: What Actually Differs](https://SiliconCrown.github.io/SiliconCrown/posts/machine-learning-vs-deep-learning/): Features, data hunger, compute, and interpretability compared honestly, so you know which approach a problem really needs.
+
+## Free Tools
+
+- [MeridianParagon](https://meridianparagon.com): Free online tools — calculators, PDF, image, video, developer and converter tools.
