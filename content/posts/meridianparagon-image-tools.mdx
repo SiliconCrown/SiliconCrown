@@ -1,0 +1,123 @@
+import { Callout } from '@/components/Callout';
+
+A photo is rarely finished when you take it. It is too large for the upload form, the wrong format for the website, sideways, cluttered with a background you never wanted, or carrying location metadata you would rather not publish. The MeridianParagon image tools are built for that gap between taking a picture and actually using it. MeridianParagon is a library of free online tools — 383 across 18 categories — and its image category contains 43 tools for editing, converting, compressing, and cleaning up photos. The defining feature of these MeridianParagon tools is that most of them run entirely in your browser, using HTML5 Canvas, WebAssembly, and client-side TypeScript, so your photos are processed on your own device rather than uploaded to a server. There is no sign-up, no watermark on your output, and the same tools work on phone, tablet, and desktop. This guide walks through what the MeridianParagon image tools do, the format science behind JPG, PNG, WebP, and AVIF, how in-browser AI background removal works, and the workflows — web publishing, documents and forms, social media — where these free online tools save the most time.
+
+<Callout title="Key takeaways">
+
+  - MeridianParagon offers 43 image tools within 383 free online tools across 18 categories — no sign-up and no watermarks.
+  - Most MeridianParagon image tools process photos entirely in your browser with HTML5 Canvas and WebAssembly, so images are not uploaded.
+  - The toolkit covers compress, resize, and crop; background removal and changing with in-browser AI; HEIC to JPG; conversion among JPG, PNG, WebP, AVIF, and SVG; EXIF viewing and removal; face blurring; passport photos; collages; GIF making; colorizing; and watermark, text, and border tools.
+  - Choosing the right format — JPG for photos, PNG for transparency and sharp graphics, WebP and AVIF for smaller web files — matters as much as any edit.
+  - Photos carry EXIF metadata, sometimes including GPS location; checking and stripping it before publishing is a basic privacy habit.
+
+</Callout>
+
+## What Are the MeridianParagon Image Tools?
+
+MeridianParagon takes a toolbox approach: instead of one sprawling editor, each of the MeridianParagon tools is a focused utility that does one job well. You open the tool, drop in an image, adjust a setting or two, and download the result. The 43 MeridianParagon image tools group naturally by task.
+
+Everyday fixes come first: compress an image to fit a size limit, resize it to exact dimensions, crop it to the right aspect ratio, or batch the job with a bulk resizer when you have a whole folder. Format conversion is the second group — JPG to PNG, PNG to JPG, WebP and AVIF conversion, SVG to PNG, and HEIC to JPG for photos from phones that other software refuses to open. The third group is creative editing: a general image editor, background remover and changer powered by in-browser AI, collage maker, GIF maker, colorize for old black-and-white photos, and tools to add text, borders, and watermarks. The fourth group is privacy and documents: an EXIF viewer and remover, face blurring, and a passport photo tool that sizes and arranges ID photos correctly.
+
+That structure matches how image problems arrive: you rarely need “an editor,” you need this HEIC photo as a JPG, this screenshot under a size limit, this product shot with a clean background. Single-purpose free online tools answer each in seconds.
+
+## Why MeridianParagon Edits Images in Your Browser
+
+Most image websites work by upload: your photo travels to a server, gets processed there, and comes back. MeridianParagon tools instead load the processing code into your browser — HTML5 Canvas for pixel operations, WebAssembly for compute-heavy work such as modern format encoding and AI models, and client-side TypeScript tying it together — and your device does the editing locally.
+
+The benefits are practical. Privacy comes first: family photos, ID documents, screenshots containing personal information, and unreleased product images never leave your machine, so there is no server copy to leak, retain, or misuse. Speed follows: with no upload, a large photo starts processing immediately, and the only wait is your own hardware, which modern phones and laptops handle easily for typical images. Consistency is third — the same tool behaves identically on Windows, macOS, Linux, Android, and iOS because it is just a web page.
+
+The trade-off mirrors the benefit: your device's memory and processor set the limits, so extremely large images or huge batches can be slow on older hardware, and browser AI models must be compact enough to run locally. For everyday photo work, that exchange favors local processing.
+
+## Format Science: JPG, PNG, WebP, and AVIF
+
+Choosing a format is choosing what to sacrifice. JPG (JPEG) uses lossy compression designed around human vision: it discards fine detail your eye barely notices, especially in smooth photographic areas, which is why a photo can shrink dramatically with little visible change. The costs are artifacts around sharp edges and text, no transparency, and generation loss — every re-save at low quality discards a little more. JPG remains the safest choice for photographs that must open everywhere.
+
+PNG is lossless and supports transparency, making it ideal for logos, screenshots, diagrams, and graphics with flat color and crisp edges. The price is size: a photographic PNG can be many times larger than the same image as JPG, because lossless encoding cannot throw information away. Converting a photo from JPG to PNG does not restore quality already lost; it only makes the file bigger, a point worth remembering.
+
+WebP supports lossy and lossless compression plus transparency, typically producing noticeably smaller files than JPG or PNG at similar quality. AVIF, based on the AV1 video codec, compresses further still, with strong results at low bitrates, at the cost of slower encoding and less universal support in older software. SVG is vector markup describing shapes — infinitely scalable, perfect for icons and logos — but it must be rasterized to PNG when a system demands pixels. The MeridianParagon image tools cover all these conversions: keep a high-quality original, and export the format each destination needs.
+
+## In-Browser AI: Background Removal Without Uploading
+
+Background removal used to mean careful manual masking in desktop software. Modern tools use a neural network trained to segment the subject — a person, product, or pet — from everything behind it, producing a transparency mask that isolates the foreground. MeridianParagon's background remover and changer run that AI in your browser, which is a meaningful technical achievement: the model is delivered as compact code and executed locally with WebAssembly acceleration rather than on a server.
+
+Local AI matters because product photos before a launch, portraits, and images of your home are exactly what you least want on an unknown server. It also makes experimentation free: try a transparent background, then a solid color, then a replacement scene, with no upload and no credits ticking down. Results are best when the subject is clearly separated by color or focus; wispy hair against a busy backdrop remains the hard case for every segmentation model, so check edges at full zoom.
+
+## Photo Workflows: Web, Documents, and Social Media
+
+For web publishing, the core loop is resize, compress, convert. Resize a camera photo to the width it will actually display at, compress to a sensible quality, and export WebP or AVIF where supported, with JPG as fallback. Images usually dominate page weight, so this is among the highest-impact performance habits a site owner can build. Watermarks, borders, and text overlays brand or protect published images without a design suite.
+
+Documents and forms impose stricter rules: exact dimensions, maximum sizes, specific formats. Passport photos must meet size and background requirements; portals often demand a JPG under a strict limit; phone photos may need HEIC-to-JPG conversion before a form accepts them. The MeridianParagon image tools map directly onto these demands — and because processing is local, identity documents are not uploaded to a third party, precisely when privacy matters most.
+
+Social media is a geometry problem: every platform favors particular aspect ratios, and careless cropping loses heads, text, or the point of the image. Cropping deliberately to the target ratio, building collages, adding a border so a light image does not vanish into a white feed, captioning with text, or assembling a GIF from a burst of frames are all quick jobs for focused tools. Bulk resizing helps when one set of images must suit several platforms.
+
+## Privacy and EXIF: What Your Photos Reveal
+
+Every photo from a phone or camera carries EXIF metadata: camera model, settings, timestamp, and — if location services were on — GPS coordinates precise enough to identify a home address. An EXIF viewer shows what a file contains; an EXIF remover strips it before publication. Face blurring protects bystanders, children, and license plates visually. Because most MeridianParagon tools process locally, using them does not itself expose your images while you protect them.
+
+## MeridianParagon Image Tools vs. Desktop Editors and Upload Sites
+
+| Criterion | MeridianParagon image tools | Desktop editor | Upload-based image sites |
+| --- | --- | --- | --- |
+| Cost | Free, no sign-up, no watermarks | Often subscription or license | Free tiers with limits and watermarks |
+| Privacy | Most tools process locally; no upload | Fully local | Photos sent to and stored on a server |
+| Installation | None; any modern browser | Install and updates | None |
+| Devices | Phone, tablet, desktop | Mainly desktop | Any browser |
+| Best at | Resize, compress, convert, background removal, EXIF, quick edits | Layered compositing, retouching, print work | One-off conversions |
+| Weak spots | Very large files bounded by device memory | Cost and learning curve | Privacy, queues, size caps, upsells |
+
+Desktop editors remain unmatched for layered, print-grade work. But most image tasks are conversion, resizing, compression, background cleanup, and metadata hygiene — and for those, free online tools that keep photos on your device are faster to reach and safer to use.
+
+## Pros and Cons of Browser-Based Image Tools
+
+The strengths are access, privacy, and focus. Nothing to install, no account, no watermark negotiation; a tool is a page that works identically everywhere. Local processing keeps personal photos personal. And because each MeridianParagon tool does one job, there is almost nothing to learn — the interface is the task.
+
+The limits are real but bounded. Performance depends on your hardware, so enormous images can strain older devices. Browser AI models are compact by necessity, so background removal on difficult edges may trail the largest cloud models. And there is no layered project file to return to; these are finishing tools, not a full creative suite.
+
+## Common Mistakes with Images
+
+Converting JPG to PNG cannot restore discarded detail; the PNG is merely larger. Compressing an already-compressed image repeatedly stacks artifacts — always start from the best original. Enlarging a small image cannot invent detail. People also publish originals without checking EXIF location data, upload ID documents to unknown sites, and let platforms auto-crop instead of choosing the frame. Screenshots saved as JPG smear text edges that PNG or WebP would keep crisp.
+
+## Limitations Worth Knowing
+
+MeridianParagon image tools are designed for everyday photo work, and their limits follow. Device memory bounds image size and batch volume. Format support in the wider world varies — AVIF and WebP are excellent for the web but may not open in older desktop software, so keep JPG or PNG copies for maximum compatibility. Background removal and colorization are AI inferences, not recoveries of truth: edges can err, and colorized historical photos are plausible guesses. Compression is always a trade between size and fidelity, so inspect results at full zoom before publishing. None of this diminishes the tools; it defines how to use them well.
+
+## Frequently Asked Questions
+
+### Are the MeridianParagon image tools really free?
+
+Yes. MeridianParagon states its tools are free with no sign-up and no watermarks. The image category has 43 tools, part of 383 free online tools across 18 categories.
+
+### Do my photos get uploaded when I edit them?
+
+For most MeridianParagon tools, no. They run entirely in your browser using HTML5 Canvas, WebAssembly, and client-side TypeScript, including the in-browser AI background remover, so your images stay on your device.
+
+### Should I use JPG, PNG, WebP, or AVIF?
+
+Use JPG for photographs that must open everywhere, PNG for transparency, logos, and screenshots, and WebP or AVIF for smaller web images where supported. Converting between formats never restores detail already lost to compression.
+
+### How do I remove location data from a photo?
+
+Check the file with an EXIF viewer to see what it contains, then use an EXIF remover to strip metadata — including GPS coordinates — before sharing or publishing the image.
+
+### Can I edit images on my phone with MeridianParagon?
+
+Yes. The tools are web-based and work on phone, tablet, and desktop through a modern browser. Very large images may be slower on a phone due to its memory and processor limits.
+
+## Conclusion
+
+Most image work is preparation — the right size, the right format, a clean background, no leaked location, a file small enough to send. The MeridianParagon image tools answer with 43 focused, free online tools, most processing photos entirely in your browser, covering compression, conversion, in-browser AI background removal, and EXIF cleanup. Learn the format trade-offs, keep your best originals, and strip metadata before publishing. Start with the ten MeridianParagon tools below.
+
+## Try These Free Tools
+
+Explore the MeridianParagon image tools and the wider library of free online tools at [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Add Border to Image](https://meridianparagon.com/add-border-to-image) — Frame photos so light images stand out in feeds and documents.
+- [Add Text to Image](https://meridianparagon.com/add-text-to-image) — Caption photos and turn them into shareable graphics in seconds.
+- [AVIF Converter](https://meridianparagon.com/avif-converter) — Produce modern, compact AVIF images for faster web pages.
+- [Bulk Image Resizer](https://meridianparagon.com/bulk-image-resizer) — Resize a whole set of photos to consistent dimensions at once.
+- [Collage Maker](https://meridianparagon.com/collage-maker) — Combine several photos into one tidy, shareable layout.
+- [GIF Maker](https://meridianparagon.com/gif-maker) — Turn a burst of frames into a looping animated GIF.
+- [Image Editor](https://meridianparagon.com/image-editor) — Make quick everyday edits without installing software.
+- [JPG to PNG](https://meridianparagon.com/jpg-to-png) — Convert photos to PNG when you need lossless editing or transparency work.
+- [PNG to JPG](https://meridianparagon.com/png-to-jpg) — Shrink heavy PNG photos into compact, universally supported JPGs.
+- [SVG to PNG](https://meridianparagon.com/svg-to-png) — Rasterize vector graphics into PNG at the size you need.

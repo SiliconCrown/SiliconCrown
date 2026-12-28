@@ -1,3 +1,13 @@
+import WhatIsMeridianparagon from './posts/what-is-meridianparagon.mdx';
+import MeridianparagonToolsHub from './posts/meridianparagon-free-online-tools-hub.mdx';
+import MeridianparagonPdfTools from './posts/meridianparagon-pdf-tools.mdx';
+import MeridianparagonImageTools from './posts/meridianparagon-image-tools.mdx';
+import MeridianparagonDeveloperTools from './posts/meridianparagon-developer-tools.mdx';
+import MeridianparagonCalculators from './posts/meridianparagon-calculators.mdx';
+import MeridianparagonConverters from './posts/meridianparagon-converters.mdx';
+import MeridianparagonVideoTools from './posts/meridianparagon-video-tools.mdx';
+import MeridianparagonProductivity from './posts/meridianparagon-productivity-workflow.mdx';
+import WhyChooseMeridianparagon from './posts/why-choose-meridianparagon.mdx';
 import HowCompilersWork from './posts/how-compilers-work.mdx';
 import HowWifiWorks from './posts/how-wifi-works.mdx';
 import RansomwareExplained from './posts/ransomware-explained.mdx';
@@ -65,6 +75,86 @@ const author = 'Editorial Team';
 const authorInitials = 'ET';
 
 export const posts: Post[] = [
+  {
+    slug: 'what-is-meridianparagon',
+    tags: ["meridianparagon", "free online tools", "online tools", "productivity"],
+    title: 'What Is MeridianParagon? A Complete Guide to the Free Online Tools Platform',
+    description: 'Meet MeridianParagon: 383 free online tools across 18 categories that run privately in your browser with no sign-up.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/what-is-meridianparagon.jpg', popular: 100, Content: WhatIsMeridianparagon,
+  },
+  {
+    slug: 'meridianparagon-free-online-tools-hub',
+    tags: ["meridianparagon", "free online tools", "tools hub", "productivity"],
+    title: 'MeridianParagon Free Online Tools Hub: 383 Tools Across 18 Categories',
+    description: 'One MeridianParagon tools hub for PDF, image, video, calculator, converter and developer tasks — free online tools in one place.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/meridianparagon-free-online-tools-hub.jpg', popular: 99, Content: MeridianparagonToolsHub,
+  },
+  {
+    slug: 'meridianparagon-pdf-tools',
+    tags: ["meridianparagon", "meridianparagon pdf tools", "pdf tools", "free online tools"],
+    title: 'MeridianParagon PDF Tools: Convert, Edit, and Organize PDFs Free in Your Browser',
+    description: 'Explore 34 MeridianParagon PDF tools to convert, merge, organize and sign PDFs free online without uploading your documents.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/meridianparagon-pdf-tools.jpg', popular: 98, Content: MeridianparagonPdfTools,
+  },
+  {
+    slug: 'meridianparagon-image-tools',
+    tags: ["meridianparagon", "meridianparagon image tools", "image tools", "free online tools"],
+    title: 'MeridianParagon Image Tools: Edit, Convert, and Compress Photos Without Uploading',
+    description: '43 MeridianParagon image tools for editing, converting and compressing photos free online, privately in your browser.',
+    category: 'Web Development', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/meridianparagon-image-tools.jpg', popular: 97, Content: MeridianparagonImageTools,
+  },
+  {
+    slug: 'meridianparagon-developer-tools',
+    tags: ["meridianparagon", "meridianparagon developer tools", "developer tools", "free online tools"],
+    title: 'MeridianParagon Developer Tools: Format, Convert, and Debug Code Faster',
+    description: '52 MeridianParagon developer tools to format, convert and debug code with free online tools that keep your data in the browser.',
+    category: 'Programming', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/meridianparagon-developer-tools.jpg', popular: 96, Content: MeridianparagonDeveloperTools,
+  },
+  {
+    slug: 'meridianparagon-calculators',
+    tags: ["meridianparagon", "meridianparagon calculators", "calculators", "free online tools"],
+    title: 'MeridianParagon Calculators: Free Online Calculators for Health, Work, and Everyday Math',
+    description: '63 MeridianParagon calculators for health, work and everyday math — free online calculators with instant results, no sign-up.',
+    category: 'Data & Algorithms', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/meridianparagon-calculators.jpg', popular: 95, Content: MeridianparagonCalculators,
+  },
+  {
+    slug: 'meridianparagon-converters',
+    tags: ["meridianparagon", "meridianparagon converters", "converters", "free online tools"],
+    title: 'MeridianParagon Converters: Free Unit, File, and Language Conversion Tools',
+    description: 'MeridianParagon converters turn units, files and languages into what you need — free online converter tools, instant and private.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/meridianparagon-converters.jpg', popular: 94, Content: MeridianparagonConverters,
+  },
+  {
+    slug: 'meridianparagon-video-tools',
+    tags: ["meridianparagon", "meridianparagon video tools", "video tools", "free online tools"],
+    title: 'MeridianParagon Video Tools: Convert, Trim, and Edit Video Free in Your Browser',
+    description: '35 MeridianParagon video tools to convert, trim, crop and subtitle video free online with no upload and no watermark.',
+    category: 'Web Development', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/meridianparagon-video-tools.jpg', popular: 93, Content: MeridianparagonVideoTools,
+  },
+  {
+    slug: 'meridianparagon-productivity-workflow',
+    tags: ["meridianparagon", "productivity", "free online tools", "workflow"],
+    title: 'A MeridianParagon Productivity Workflow: Plan, Focus, and Finish Everyday Tasks',
+    description: 'Build a daily productivity workflow with MeridianParagon free online tools for planning, focus, invoices and everyday tasks.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/meridianparagon-productivity-workflow.jpg', popular: 92, Content: MeridianparagonProductivity,
+  },
+  {
+    slug: 'why-choose-meridianparagon',
+    tags: ["meridianparagon", "free online tools", "privacy", "browser tools"],
+    title: 'Why Choose MeridianParagon? Private, Free, Browser-Based Tools With No Sign-Up',
+    description: 'Why choose MeridianParagon tools? Private browser-based processing, 383 free online tools, no sign-up and no watermarks.',
+    category: 'Systems & Tools', date: '2026-12-28', readTime: 11, author,
+    authorInitials, image: '/images/why-choose-meridianparagon.jpg', popular: 91, Content: WhyChooseMeridianparagon,
+  },
   {
     slug: 'how-compilers-work',
     tags: ['compilers', 'programming', 'code generation', 'llvm'],

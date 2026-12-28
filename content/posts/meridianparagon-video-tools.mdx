@@ -1,0 +1,103 @@
+import { Callout } from '@/components/Callout';
+
+A phone records MOV, a screen recorder saves MKV, a colleague sends WebM, and the upload platform wants MP4 — vertical, subtitled, and under a size limit. A decade ago that meant installing a desktop editor. Today the MeridianParagon video tools handle the chain in a browser tab. MeridianParagon (https://meridianparagon.com) is a collection of free online tools — the site states 383 tools across 18 categories — and its Video category holds 35 tools for converting, trimming, cropping, merging, subtitling, and recording. They are free, require no sign-up, and add no watermark. Most importantly, they run in your browser using WebAssembly FFmpeg, so files are processed on your device, not uploaded. This guide explains the container-versus-codec distinction behind most video confusion, the social-media workflow, and the honest limits.
+
+<Callout title="Key takeaways">
+
+  - MP4, MKV, MOV, and WebM are containers; H.264, H.265, VP9, and AV1 are codecs. Most "format" problems are really about which combination a player accepts.
+  - MeridianParagon video tools use WebAssembly FFmpeg in the browser, so files are converted, trimmed, and cropped on your device without uploading.
+  - The 35 video tools cover conversion to MP4, compression, trimming, splitting, merging, 9:16 and 1:1 cropping, SRT/VTT subtitles, audio and text overlays, and video-to-MP3, GIF, and frames.
+  - Every re-encode with a lossy codec discards some quality, so do your edits in as few passes as possible and keep the original.
+  - In-browser processing is bounded by your device's CPU and memory, so very large files still belong on a desktop editor.
+
+</Callout>
+
+## Container vs Codec: The Idea Behind MeridianParagon Video Tools
+
+Almost every video frustration traces back to one distinction. A container — MP4, MKV, MOV, WebM, AVI — is a box: it holds video, audio, subtitle, and metadata streams and describes how they are interleaved and timed. A codec — H.264, H.265 (HEVC), VP9, AV1 for video; AAC, MP3, Opus for audio — is the method used to compress each stream. The file extension tells you the box, not what is inside it. An MP4 can contain H.264 video that plays everywhere or H.265 video that an older laptop struggles with; an MKV can hold almost anything, which is why it is beloved for archiving and rejected by many upload forms.
+
+This explains the classic symptoms. A file that plays video with no sound usually has an audio codec the player cannot decode. A file a platform refuses may be a perfectly good video in a container the platform does not accept. And it explains why conversion has two very different costs. If the streams inside are already compatible, changing the container — remuxing — is fast and lossless. If the codec itself must change, the video is decoded and re-encoded, which takes real computation and, with lossy codecs, discards some quality each time. MeridianParagon video tools cover the common directions people actually need: MOV, MKV, WebM, and AVI to MP4, the container with the widest playback and upload support, using H.264 and AAC as the safe common denominator. Knowing whether your problem is the box or the contents tells you whether conversion will take seconds or minutes, and whether quality is at risk at all.
+
+## How WebAssembly FFmpeg Runs Video Tools in Your Browser
+
+FFmpeg is the open-source engine underneath a large share of the world's video software, from streaming pipelines to desktop editors. Historically it ran as a native program you installed. WebAssembly changed that: it lets compiled code run inside the browser at near-native speed in a sandboxed environment, and FFmpeg has been ported to it. When you open a MeridianParagon video tool, the browser loads that WebAssembly build, you select a file, and the conversion, trim, or crop executes locally using your device's processor. The file never travels to a server.
+
+Three consequences follow. First, privacy: a family video, a screen recording with notifications visible, or unreleased client footage stays on your machine, unlike upload-based converters where the file sits on someone else's storage. Second, no queue and no account: processing starts when you click, not when a server slot frees up, and there is no sign-up or watermark because the site is not paying to process your file. Third, your hardware is the limit — a modern laptop converts a short clip quickly, while a low-end phone will take longer on the same job, and browser memory caps how large a file can be handled comfortably. That trade-off is the defining character of these free online tools: you exchange server power for privacy and immediacy.
+
+## What the 35 MeridianParagon Video Tools Cover
+
+The category is organized around the jobs people actually bring to video. Conversion tools turn MOV, MKV, WebM, and AVI into MP4 for compatibility. Editing tools trim the start and end of a clip, split long recordings into parts, merge separate clips into one file, and crop the frame — including to the 9:16 vertical and 1:1 square shapes social platforms expect. Compression reduces file size for upload limits and email attachments. Audio tools add a soundtrack, replace or mute the existing audio, and extract video to MP3. Subtitle tools attach SRT or VTT caption files. Overlay tools add text and watermarks. Extraction tools turn video into GIFs and still frames, and assembly tools build video from images. Screen and webcam recording round out the set, capturing directly in the browser.
+
+Notice what this list is: the repetitive, well-defined operations of everyday video work, not a full nonlinear editor with timelines and colour grading. The MeridianParagon approach is one tool per job with sensible defaults — exactly right when the task is "make this clip vertical and add captions" rather than "edit a film."
+
+## A Social-Media Workflow With MeridianParagon Video Tools
+
+Consider a common sequence. You record a horizontal tutorial or product clip, and it needs to become a vertical short. First, trim: cut the dead air at the start and the fumbled ending, because every later step processes fewer frames. Second, crop to 9:16, keeping the subject centred; a vertical crop from a 16:9 source uses roughly the middle third of the frame, so check that text and faces survive. Third, add subtitles from an SRT or VTT file, since a large share of social video is watched muted and captions carry the message. Fourth, fix the audio — mute the original if it is noisy, or add a music track — and only then compress, because compression should be the last step before upload, tuned to the platform's size limit rather than applied repeatedly. If the source was MOV or WebM, convert to MP4 as part of that final export.
+
+Order matters because each re-encode costs quality. Trimming, cropping, subtitling, and compressing as separate passes means four generations of lossy encoding; planning the sequence and keeping settings generous until the final step keeps the result clean. The same logic applies to merging: join clips first, then do one finishing pass, instead of polishing each fragment and re-encoding again at the join. This workflow thinking — not any single tool — is what separates a crisp upload from a mushy one, and the toolset is arranged so each step is a separate, inspectable operation.
+
+## MeridianParagon Video Tools vs Desktop Editors and Upload Sites
+
+| Approach | Privacy | Cost and sign-up | Power | Best for |
+| --- | --- | --- | --- | --- |
+| MeridianParagon video tools in the browser | Files processed locally, not uploaded | Free, no sign-up, no watermark | Single-purpose operations, hardware-limited | Converting, trimming, cropping, subtitling everyday clips |
+| Upload-based converter sites | File sent to and stored on a server | Often free with limits, watermarks, or accounts | Server-powered, handles large files | Very large files when privacy does not matter |
+| Desktop editors (Premiere, DaVinci Resolve, Final Cut) | Fully local | Paid or steep learning curve | Full timelines, effects, grading | Professional and long-form editing |
+| Command-line FFmpeg | Fully local | Free, but requires installation and syntax knowledge | Extremely flexible, scriptable | Batch jobs and automation |
+
+The honest positioning: desktop editors win for serious production, command-line FFmpeg wins for automation, and browser tools win for the large middle ground of quick, well-defined jobs — especially when the footage should not leave your device.
+
+## Pros and Cons of Browser-Based Video Editing
+
+The pros start with zero installation and zero account: open the tool, pick the file, get the result. Privacy is structural, because WebAssembly FFmpeg processes locally. No watermark means output is yours to publish. And single-purpose tools are faster for single-purpose jobs — trimming should not require creating a project and configuring export presets.
+
+The cons are equally structural. Your CPU and memory do the work, so long or high-resolution files process slowly and may exceed what a browser tab can hold. There is no multi-track timeline, keyframing, or colour work. Browser support for newer codecs varies, so an exotic input may need converting before anything else can touch it. And because processing is local, closing the tab ends the job; there is no server finishing it in the background. For clips measured in minutes, these trade-offs are usually worth it; for an hour of 4K footage, they are not.
+
+## Common Mistakes With Video Conversion and Editing
+
+The most common mistake is re-encoding repeatedly: converting to MP4, then cropping the result, then compressing that, then adding subtitles to that — each lossy pass softens detail and can introduce artefacts, especially in gradients and text. Keep the original, plan the steps, and export once where possible. Second is confusing container with codec: renaming a file from .mkv to .mp4 changes nothing inside and fools no player; real conversion rewrites the streams. Third is cropping blindly to 9:16 and cutting off the subject or on-screen text that sat at the frame's edges. Fourth is compressing before editing, which throws away quality that later steps then amplify. Fifth is forgetting audio: a video converted without checking its audio codec may upload silent, and a muted original with a new soundtrack needs levels checked, not assumed. Sixth is ignoring subtitles' timing after a trim — captions written for the untrimmed clip will drift out of sync if you cut the beginning afterwards. Finally, people delete originals after converting; the converted file is a derivative, and the original is the only copy with full quality and full frame.
+
+## Limitations Worth Knowing
+
+In-browser tools are bounded by your device. Large files — long recordings, high bitrates, 4K — strain browser memory, and a weak phone feels every frame. Codec support depends on the WebAssembly FFmpeg build and browser, so unusual professional formats may not open. Smaller files mean lower bitrates and visible loss, and no tool recovers detail earlier compression discarded. Subtitle tools attach the SRT or VTT you provide; they do not transcribe speech, so caption accuracy is yours to check. Cropping to vertical discards the frame's sides in that export. These are the physics of video, not flaws unique to MeridianParagon tools.
+
+## Frequently Asked Questions
+
+### Are MeridianParagon video tools free, and do they add a watermark?
+
+Yes, they are free with no sign-up and no watermark. The Video category holds 35 tools within a site that states 383 tools across 18 categories, covering conversion, trimming, cropping, merging, subtitles, compression, and recording.
+
+### Do MeridianParagon video tools upload my files to a server?
+
+No — the tools run in your browser using WebAssembly FFmpeg, so conversion and editing happen on your own device and files are not uploaded. That makes them suitable for personal or client footage you would rather not send to a third-party server.
+
+### Why convert MOV, MKV, or WebM to MP4?
+
+MP4 with H.264 video and AAC audio has the widest support across players, browsers, and social platforms. MOV is common from Apple devices, MKV is flexible but often rejected by upload forms, and WebM support is uneven outside browsers, so MP4 is the safe delivery format.
+
+### Will converting or compressing reduce my video quality?
+
+If the conversion only changes the container, quality is untouched. If it re-encodes with a lossy codec — as compression and most format conversions do — some quality is discarded, more at lower bitrates. Minimize passes, keep the original file, and compress once at the end.
+
+### How do I make a horizontal video vertical for social media?
+
+Trim first, then crop to 9:16 keeping the subject centred, add SRT or VTT subtitles for muted viewing, fix or replace the audio, and compress last to meet the platform's upload limit. Export as MP4 for maximum compatibility.
+
+## Conclusion
+
+Video work becomes manageable once the container-versus-codec distinction clicks: the extension is the box, the codec is the contents, and most problems are a mismatch between the two and what a player or platform accepts. The MeridianParagon video tools build on that clarity with 35 single-purpose, free online tools — convert MOV, MKV, WebM, and AVI to MP4, trim, split, merge, crop to 9:16 or 1:1, add subtitles and audio, compress for upload limits, and extract MP3s, GIFs, and frames — all running locally in your browser through WebAssembly FFmpeg, with no sign-up, no watermark, and no upload. Respect the limits — your device's power, re-encoding loss, and the original file as your safety net — and a browser tab becomes a capable, private video workstation for everyday jobs.
+
+## Try These Free Tools
+
+Put this article into practice with free tools from [MeridianParagon](https://meridianparagon.com) — no sign-up needed.
+
+- [Add Audio to Video](https://meridianparagon.com/add-audio-to-video) — Attach a soundtrack or narration to a silent or muted clip.
+- [Add Subtitles to Video](https://meridianparagon.com/add-subtitles-to-video) — Add SRT/VTT captions for muted social viewing.
+- [AVI to MP4 Converter](https://meridianparagon.com/avi-to-mp4) — Convert legacy AVI files to widely supported MP4.
+- [Images to Video](https://meridianparagon.com/images-to-video) — Assemble photos into a slideshow video in your browser.
+- [MOV to MP4](https://meridianparagon.com/mov-to-mp4) — Convert Apple MOV recordings to compatible MP4 files.
+- [Mute Video](https://meridianparagon.com/mute-video) — Remove the audio track from a clip cleanly.
+- [Video Cropper](https://meridianparagon.com/video-cropper) — Crop to 9:16 vertical or 1:1 square for social platforms.
+- [Video Merger](https://meridianparagon.com/video-merger) — Join multiple clips into a single video file.
+- [Video Trimmer](https://meridianparagon.com/video-trimmer) — Cut dead air and unwanted sections from the start or end.
+- [WebM to MP4](https://meridianparagon.com/webm-to-mp4) — Convert WebM downloads to MP4 for players and uploads.

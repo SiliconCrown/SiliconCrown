@@ -269,13 +269,140 @@
           "glassmorphism-generator"
         ]
       }
+    },
+    {
+      "batch": 4,
+      "date": "2026-12-28",
+      "note": "MeridianParagon brand identity posts: 10 posts x 10 tool links",
+      "posts": {
+        "what-is-meridianparagon": [
+          "age-calculator",
+          "heic-to-jpg",
+          "pdf-to-word",
+          "video-to-mp3",
+          "audio-converter",
+          "currency-converter",
+          "screen-recorder",
+          "background-changer",
+          "typing-speed-test",
+          "signature-maker"
+        ],
+        "meridianparagon-free-online-tools-hub": [
+          "bmi-calculator",
+          "jpg-to-pdf",
+          "image-cropper",
+          "mkv-to-mp4",
+          "audio-trimmer",
+          "temperature-converter",
+          "weight-converter",
+          "morse-code-translator",
+          "random-name-picker",
+          "wheel-spinner"
+        ],
+        "meridianparagon-pdf-tools": [
+          "add-page-numbers-to-pdf",
+          "compare-pdf",
+          "crop-pdf",
+          "extract-pdf-pages",
+          "flatten-pdf",
+          "grayscale-pdf",
+          "organize-pdf",
+          "pdf-to-excel",
+          "pdf-to-text",
+          "rotate-pdf"
+        ],
+        "meridianparagon-image-tools": [
+          "add-border-to-image",
+          "add-text-to-image",
+          "avif-converter",
+          "bulk-image-resizer",
+          "collage-maker",
+          "gif-maker",
+          "image-editor",
+          "jpg-to-png",
+          "png-to-jpg",
+          "svg-to-png"
+        ],
+        "meridianparagon-developer-tools": [
+          "html-markdown-converter",
+          "json-to-xml",
+          "csv-to-excel",
+          "excel-to-csv",
+          "markdown-to-word",
+          "color-converter",
+          "placeholder-image-generator",
+          "whitespace-cleaner",
+          "text-repeater",
+          "plagiarism-checker"
+        ],
+        "meridianparagon-calculators": [
+          "bmr-calculator",
+          "calorie-calculator",
+          "fuel-cost-calculator",
+          "paint-calculator",
+          "profit-margin-calculator",
+          "running-pace-calculator",
+          "sleep-cycle-calculator",
+          "tip-calculator",
+          "water-intake-calculator",
+          "bill-splitter"
+        ],
+        "meridianparagon-converters": [
+          "cooking-measurement-converter",
+          "energy-converter",
+          "fuel-efficiency-converter",
+          "number-to-words",
+          "power-converter",
+          "pressure-converter",
+          "shoe-size-converter",
+          "bangla-date-converter",
+          "bangla-numeral-converter",
+          "bijoy-to-unicode-converter"
+        ],
+        "meridianparagon-video-tools": [
+          "add-audio-to-video",
+          "add-subtitles-to-video",
+          "avi-to-mp4",
+          "images-to-video",
+          "mov-to-mp4",
+          "mute-video",
+          "video-cropper",
+          "video-merger",
+          "video-trimmer",
+          "webm-to-mp4"
+        ],
+        "meridianparagon-productivity-workflow": [
+          "focus-timer",
+          "todo-list",
+          "invoice-generator",
+          "shopping-list",
+          "unit-price-comparison",
+          "sunrise-sunset-time",
+          "moon-phase",
+          "screen-flashlight",
+          "sound-level-meter",
+          "rock-paper-scissors"
+        ],
+        "why-choose-meridianparagon": [
+          "audio-compressor",
+          "flac-to-mp3",
+          "m4a-to-mp3",
+          "wav-to-mp3",
+          "noise-reducer",
+          "silence-remover",
+          "vocal-remover",
+          "waveform-viewer",
+          "voice-recorder",
+          "webcam-recorder"
+        ]
+      }
     }
   ],
   "knownOverlap": [
     "ssl-checker appears in how-dns-works and how-https-encryption-works (both highly relevant); avoid reusing it until the pool cycles."
   ],
-  "note": "MeridianParagon tool rotation tracker. Every post ends with 5 verified tools from https://meridianparagon.com/sitemap.xml (438 URLs checked 2026-12-27). Rotate so each post features different tools; when the pool is exhausted, cycle again from the least-recently-used. Never link interest-related tools (loan/interest/EMI calculators). Target: 1,000 posts.",
-  "postsPublished": 24,
+  "note": "MeridianParagon tool rotation tracker. Every post ends with verified tools from https://meridianparagon.com (383 tools, 18 categories, checked 2026-12-28); brand batch 4 uses 10 links per post, other posts 5. Rotate so each post features different tools; when the pool is exhausted, cycle again from the least-recently-used. Never link interest-related tools (loan/interest/EMI calculators). Target: 1,000 posts.",
+  "postsPublished": 46,
   "totalPostsTarget": 1000,
-  "usedToolsUnique": 119
+  "usedToolsUnique": 279
 }
